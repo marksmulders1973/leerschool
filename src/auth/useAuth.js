@@ -5,6 +5,10 @@ import { signInWithGoogleIdToken } from "./googleSignIn.js";
 import { initDailyGoalSync, stopDailyGoalSync } from "../shared/dailyGoal.js";
 import { kindWisselActief, TERUG_NAAR_OUDER_KEY } from "../shared/koppeling.js";
 import { zetKindGroep, track } from "../utils.js";
+import { LAATSTE_ACCOUNT_KEY, accountMagToestelZetten, lokaleProfielen } from "./profielKeuze.js";
+
+// Eén melding per geladen pagina is genoeg (zie het meetpunt profiel_behouden hieronder).
+let profielBehoudenGemeld = false;
 
 // Auth-state + bootstrap. Élke bezoeker krijgt een sessie (anonymous sign-in
 // als nog geen Google-login), zodat RLS strikt op user_id kan en geen RLS-fails
@@ -105,18 +109,37 @@ export function useAuth() {
             // anders sprong het toestel bij elke herlaad terug naar de ouder.
             // Streak/logo/dagdoel horen bij het account en gaan gewoon door.
             const kindWissel = kindWisselActief();
-            if (kindWissel) {
-              try {
-                const saved = JSON.parse(localStorage.getItem("ls_user") || "{}");
-                if (saved.name) {
-                  setUserName(saved.name);
-                  setRole(saved.role || "leerling");
-                  setUserLevel(saved.level || "");
-                  setUserSchoolType(saved.schoolType || "");
-                }
-              } catch { /* */ }
+            // 👨‍👩‍👧 Meerdere profielen op één account (30 nov 2026): het account onthoudt één naam.
+            // Deze melding komt ook bij het verversen van de inlogsleutel (ongeveer elk uur) en als
+            // het tabblad weer in beeld komt; het toestel sprong dan midden in een oefening naar de
+            // naam uit het account. Nu: bij hetzelfde account is het gekozen profiel leidend.
+            // Regels en tests: src/auth/profielKeuze.js.
+            let lokaal = {};
+            try { lokaal = JSON.parse(localStorage.getItem("ls_user") || "{}") || {}; } catch { /* */ }
+            let laatsteAccount = null;
+            try { laatsteAccount = localStorage.getItem(LAATSTE_ACCOUNT_KEY); } catch { /* */ }
+            const volgAccount = accountMagToestelZetten({
+              userId: u.id,
+              lokaleNaam: lokaal.name,
+              laatsteAccount,
+              aantalProfielen: lokaleProfielen().length,
+            });
+            try { localStorage.setItem(LAATSTE_ACCOUNT_KEY, u.id); } catch { /* */ }
+            if (kindWissel || !volgAccount) {
+              if (lokaal.name) {
+                setUserName(lokaal.name);
+                setRole(lokaal.role || "leerling");
+                setUserLevel(lokaal.level || "");
+                setUserSchoolType(lokaal.schoolType || "");
+              }
               if (data?.streak_days) setStreak(data.streak_days);
               if (data?.school_logo_url) setSchoolLogoUrl(data.school_logo_url);
+              // Meetpunt: hoe vaak zou het toestel anders naar een andere naam zijn gesprongen?
+              if (!kindWissel && !profielBehoudenGemeld && data?.display_name && lokaal.name
+                && data.display_name.trim().toLowerCase() !== String(lokaal.name).trim().toLowerCase()) {
+                profielBehoudenGemeld = true;
+                try { track("profiel_behouden", { profielen: lokaleProfielen().length }); } catch { /* */ }
+              }
               return;
             }
             if (data?.display_name) setUserName(data.display_name);

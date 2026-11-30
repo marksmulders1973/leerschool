@@ -882,7 +882,7 @@ export default function App() {
     } catch { /* lokaal hernoemen is best-effort */ }
     setUserName(n);
     if (authUser && !authUser.is_anonymous) {
-      upsertProfile({ userId: authUser.id, displayName: n, level: userLevel, role, schoolType: userSchoolType });
+      upsertProfile({ userId: authUser.id, displayName: n, level: userLevel, role, schoolType: userSchoolType, vorigeNaam: oud });
     }
     if (authUser) renamePlayerData(authUser.id, oud, n);
     try { track("mijn_profiel_hernoem", {}); } catch { /* */ }
@@ -1615,7 +1615,7 @@ export default function App() {
             // zodat een profielwissel later de juiste rol terugzet.
             setRole(nieuweRol);
             try { localStorage.setItem("ls_user", JSON.stringify({ name: userName, level: userLevel, role: nieuweRol, schoolType: userSchoolType || "" })); } catch { /* */ }
-            if (authUser) upsertProfile({ userId: authUser.id, displayName: userName, level: userLevel, role: nieuweRol, schoolType: userSchoolType || "" });
+            if (authUser) upsertProfile({ userId: authUser.id, displayName: userName, level: userLevel, role: nieuweRol, schoolType: userSchoolType || "", rolBewust: true });
             track("rol_gewijzigd", { via: "mijn", rol: nieuweRol });
           }}
           onSetLevel={(keuze) => wijzigNiveau(keuze, "mijn")}

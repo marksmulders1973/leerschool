@@ -5,6 +5,7 @@
 import supabase from "../../supabase.js";
 import { getBron } from "../../features/tracking/bron.js";
 import { kindWisselActief } from "../../shared/koppeling.js";
+import { magAccountOverschrijven, lokaleProfielen } from "../../auth/profielKeuze.js";
 
 /**
  * Lees streak + last-played-date van het profiel zodat de juiste
@@ -46,7 +47,7 @@ export async function updateStreak({ userId, streak, date }) {
  * eerste keer maakt 'm aan, anders update). Aangeroepen vanaf de naam-
  * input op de homepage zodra de gebruiker zijn keuze bevestigt.
  */
-export async function upsertProfile({ userId, displayName, level, role, schoolType }) {
+export async function upsertProfile({ userId, displayName, level, role, schoolType, vorigeNaam, rolBewust = false }) {
   if (!userId) return;
   // 🧒 Toestel staat op een kind via "laat <kind> hier oefenen" (2 sep 2026):
   // het account is van de ouder — diens server-profiel niet overschrijven
@@ -60,21 +61,28 @@ export async function upsertProfile({ userId, displayName, level, role, schoolTy
       role,
       school_type: schoolType || "",
     };
+    // Wat staat er nu? Nodig voor twee dingen: de bewaking hieronder en de bron-stempel.
+    let bestaand = null;
+    try {
+      const { data } = await supabase
+        .from("profiles")
+        .select("display_name, role, signup_bron")
+        .eq("id", userId)
+        .maybeSingle();
+      bestaand = data || null;
+    } catch { /* lezen mislukt: gedrag als voorheen */ }
+    // 👨‍👩‍👧 Eén account, meerdere profielen (30 nov 2026): het account van een ouder werd "leerling"
+    // met de naam van het kind dat toevallig actief was toen de groep werd aangepast. Regels en tests:
+    // src/auth/profielKeuze.js. `vorigeNaam` = hernoemen, `rolBewust` = iemand zet zelf de rol om.
+    if (!magAccountOverschrijven({ bestaand, naam: displayName, rol: role, aantalProfielen: lokaleProfielen().length, vorigeNaam, rolBewust })) return;
     // Bron-stempel (4 aug 2026): waar kwam dit account vandaan? Eenmalig —
     // alleen zetten als het profiel nog geen bron heeft, zodat een later
     // herhaalbezoek de oorspronkelijke bron nooit overschrijft.
     try {
       const bron = getBron();
-      if (bron?.bron) {
-        const { data } = await supabase
-          .from("profiles")
-          .select("signup_bron")
-          .eq("id", userId)
-          .maybeSingle();
-        if (!data?.signup_bron) {
-          row.signup_bron = bron.bron;
-          row.signup_bron_meta = { landing: bron.landing, referrer: bron.referrer, ts: bron.ts };
-        }
+      if (bron?.bron && !bestaand?.signup_bron) {
+        row.signup_bron = bron.bron;
+        row.signup_bron_meta = { landing: bron.landing, referrer: bron.referrer, ts: bron.ts };
       }
     } catch { /* bron-stempel mag het profiel-opslaan nooit blokkeren */ }
     await supabase.from("profiles").upsert(row);
