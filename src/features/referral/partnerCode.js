@@ -153,7 +153,12 @@ export function partnerFamilieTotLabel(tot, en = false) {
 // jaarcode (OOIEVAAR2028) te plaatsen. Reden: de code stond openbaar op Facebook,
 // een eeuwige belofte aan iedereen die hem ziet is niet te dragen (5-jaar-regel).
 const OOIEVAAR_PREFIX = "OOIEVAAR";
-const OOIEVAAR_FALLBACK_TOT = "2027-12-31";
+// 1 dec 2026: de jaarcode draagt zijn eigen jaar. OOIEVAAR2027 → 2027, OOIEVAAR2028 → 2028.
+// Zonder jaartal aan het eind van de code: 2027 (de eerste code).
+export function ooievaarJaar(code) {
+  const m = /(20\d{2})$/.exec(code || "");
+  return m ? m[1] : "2027";
+}
 
 // Tot wanneer geeft de actieve partner-code gratis Familie?
 // null = blijvend (geen einddatum, sinds 5 nov 2026 door geen enkele code meer gebruikt); anders een ISO-datum.
@@ -162,7 +167,7 @@ export function partnerFamilieTot() {
   const srv = partnerRechtCache();
   if (srv && srv.recht) return srv.blijvend ? null : (srv.familie_tot || PARTNER_PRO_TOT);
   const code = ls.get(KEY_CODE) || "";
-  if (code.startsWith(OOIEVAAR_PREFIX)) return OOIEVAAR_FALLBACK_TOT;
+  if (code.startsWith(OOIEVAAR_PREFIX)) return ooievaarJaar(code) + "-12-31";
   return PARTNER_PRO_TOT;
 }
 

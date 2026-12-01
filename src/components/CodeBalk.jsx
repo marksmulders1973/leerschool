@@ -13,7 +13,7 @@
 import { useMemo, useState } from "react";
 import supabase from "../supabase.js";
 import { normaliseerKoppelcode } from "../shared/koppelcode.js";
-import { actievePartnerCode, partnerFamilieTot, partnerFamilieTotLabel, zetPartnerCodeHandmatig, codeUitUrl, PARTNER_PRO_TOT } from "../features/referral/partnerCode.js";
+import { actievePartnerCode, partnerFamilieTot, partnerFamilieTotLabel, zetPartnerCodeHandmatig, codeUitUrl, PARTNER_PRO_TOT, ooievaarJaar } from "../features/referral/partnerCode.js";
 import { PARTNER_NAMEN } from "./PartnerWelkom.jsx";
 import { track } from "../utils.js";
 import { FamilieKnop, FamilieLijst } from "./FamilieUitleg.jsx";
@@ -249,7 +249,7 @@ function EerScherm({ code, onVerder, onOefenen }) {
         <div style={{ background: donker ? "rgba(122,181,45,0.16)" : "#f2f8ec", border: "2px solid " + (donker ? "rgba(122,181,45,0.55)" : "#bcd99a"), borderRadius: 14, padding: "16px 18px", margin: "18px 0 0" }}>
           <div style={{ font: "600 14.5px/1.55 system-ui", color: donker ? "#eaf3dc" : "#3a4658", margin: 0 }}>
             {isOP
-              ? <>Onze afspraak met de gemeente Den Haag: heeft jouw gezin een Ooievaarspas? Dan is het {famKnop("Familie-pakket")} van Leerkwartier <strong style={{ color: donker ? "#b8e07a" : "#3f7015" }}>gratis tot en met 31 december 2027</strong>. Elk jaar krijgt de Ooievaarspas een nieuwe code voor het jaar erna.
+              ? <>Onze afspraak met de gemeente Den Haag: heeft jouw gezin een Ooievaarspas? Dan is het {famKnop("Familie-pakket")} van Leerkwartier <strong style={{ color: donker ? "#b8e07a" : "#3f7015" }}>gratis tot en met 31 december {ooievaarJaar(code)}</strong>. Elk jaar krijgt de Ooievaarspas een nieuwe code voor het jaar erna.
                   {/* Idee 45 (3 nov 2026): ooievaarspas.nl zegt "maak een gratis account aan" — één zin die daarbij aansluit, zodat de ouder niet twijfelt. */}
                   <span style={{ display: "block", marginTop: 8, fontWeight: 500, opacity: 0.92 }}>Oefenen kan meteen, zonder account. Wil je het Familie-pakket ook op een ander apparaat of een gratis account maken? De code gaat vanzelf mee.</span></>
               : isEN

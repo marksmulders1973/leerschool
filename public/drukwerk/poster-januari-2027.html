@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="robots" content="noindex" />
+  <title>Leerkwartier — poster januari 2027 (Doorstroomtoets)</title>
+  <style>
+    /* Gezamenlijke januari-oproep (30 nov 2026): alle partners plaatsen in dezelfde week hetzelfde beeld.
+       ?code=ENSCHEDE2027   eigen QR (../qr/<CODE>.png) en code van de partner; zonder code de algemene QR
+       ?naam=Leergeld%20Enschede   regel "Via ..." onder de code (alleen met toestemming van de partner)
+       ?s=a4 | a3 | post    a4 (standaard) en a3 = poster, post = vierkant beeld 1080 x 1080 voor Facebook en Instagram */
+    @page { size: A4 portrait; margin: 0; }
+    *{margin:0;padding:0;box-sizing:border-box}
+    html,body{width:210mm;height:297mm;overflow:hidden}
+    body{font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Arial,sans-serif;background:#fff;color:#12263a;
+      -webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .vel{width:210mm;height:297mm;padding:15mm 16mm 12mm;display:flex;flex-direction:column;transform-origin:top left}
+
+    .kop{display:flex;align-items:center;gap:13px;margin-bottom:8mm}
+    .kop img{height:27mm;border-radius:6mm;display:block}
+    .kop .slogan{font-size:15.5px;color:#5a6775;line-height:1.4;font-weight:600}
+
+    .datum{display:inline-block;align-self:flex-start;background:#12263a;color:#fff;font-size:15.5px;font-weight:800;
+      letter-spacing:.3px;padding:7px 15px;border-radius:999px;margin-bottom:5mm}
+    h1{font-size:43px;line-height:1.1;font-weight:800;letter-spacing:-.6px;margin-bottom:4mm}
+    h1 .groen{color:#0a7d43}
+    .voorwie{font-size:18.5px;color:#3a4658;font-weight:600;line-height:1.4;margin-bottom:6mm}
+
+    ul{list-style:none}
+    ul li{font-size:18px;color:#28323f;padding:6px 0 6px 34px;position:relative;line-height:1.35;font-weight:500}
+    ul li::before{content:"";position:absolute;left:2px;top:11px;width:14px;height:8px;border-left:4px solid #00a852;
+      border-bottom:4px solid #00a852;transform:rotate(-45deg)}
+    ul li strong{color:#12263a;font-weight:800}
+
+    [hidden]{display:none !important}
+    .voorbeeld{margin-top:8mm;border:2px solid #dfe5ec;border-radius:14px;padding:14px 18px;background:#f7f9fb}
+    .voorbeeld .label{font-size:12.5px;font-weight:800;letter-spacing:1px;text-transform:uppercase;color:#5a6775;margin-bottom:6px}
+    .voorbeeld .vraag{font-size:22px;font-weight:800;margin-bottom:10px}
+    .voorbeeld .opties{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+    .voorbeeld .opties span{font-size:18px;font-weight:700;background:#fff;border:2px solid #dfe5ec;border-radius:10px;padding:8px 14px}
+    .voorbeeld .opties span.goed{border-color:#00a852;background:#eafaf1;color:#0a7d43}
+    .voorbeeld .uitleg{font-size:15px;color:#3a4658;margin-top:10px;line-height:1.45}
+    body.post .voorbeeld{display:none}
+    .rust{margin-top:auto}
+    .qr-blok{display:flex;gap:20px;align-items:center;background:#fff8e6;border:3px solid #f0d489;border-radius:16px;
+      padding:16px 20px;margin:6mm 0 4mm}
+    .qr-blok img{width:41mm;height:41mm;flex-shrink:0;background:#fff;border-radius:8px}
+    .qr-blok h2{font-size:23px;color:#8a6400;margin-bottom:4px;font-weight:800}
+    .qr-blok .url{font-size:23px;color:#0a7d43;font-weight:800}
+    .qr-blok p{font-size:14.5px;color:#5a6775;margin-top:5px;line-height:1.4}
+    .qr-blok .code{display:inline-block;margin-top:6px;font-size:16px;font-weight:800;color:#12263a;background:#fff;
+      border:2px solid #f0d489;border-radius:8px;padding:3px 10px;letter-spacing:.6px}
+    .voet{font-size:12px;color:#7d8898;line-height:1.5;text-align:center}
+
+    /* A3: zelfde ontwerp, vergroot */
+    html.a3, body.a3{width:297mm;height:420mm}
+    body.a3 .vel{transform:scale(1.41421356)}
+
+    /* Vierkant beeld voor Facebook en Instagram */
+    html.post, body.post{width:1080px;height:1080px}
+    body.post .vel{width:1080px;height:1080px;padding:56px 60px 44px}
+    body.post .kop{margin-bottom:26px} body.post .kop img{height:104px;border-radius:22px} body.post .kop .slogan{font-size:22px}
+    body.post .datum{font-size:23px;padding:9px 20px;margin-bottom:20px}
+    body.post h1{font-size:68px;margin-bottom:16px}
+    body.post .voorwie{font-size:28px;margin-bottom:18px}
+    body.post ul li{font-size:27px;padding:7px 0 7px 46px} body.post ul li::before{top:17px;width:19px;height:10px;border-width:5px}
+    body.post ul li.alleen-poster{display:none}
+    body.post .qr-blok{padding:20px 26px;gap:26px;margin:22px 0 14px}
+    body.post .qr-blok img{width:190px;height:190px}
+    body.post .qr-blok h2{font-size:32px} body.post .qr-blok .url{font-size:32px} body.post .qr-blok p{font-size:21px}
+    body.post .qr-blok .code{font-size:23px}
+    body.post .voet{font-size:17px}
+  </style>
+</head>
+<body>
+  <div class="vel">
+    <div class="kop">
+      <img src="../logo.jpg" alt="Leerkwartier" />
+      <div class="slogan">Een kwartier per dag leren,<br>een leven lang slimmer.</div>
+    </div>
+
+    <div class="datum">Doorstroomtoets groep 8: 25 januari t/m 12 februari</div>
+    <h1>Nog even oefenen? <span class="groen">Gratis, een kwartier per dag.</span></h1>
+    <div class="voorwie">Voor groep 8 vlak voor de toets. En voor alle kinderen van groep 3 tot en met 8.</div>
+
+    <ul>
+      <li>Vragen zoals op de <strong>Doorstroomtoets</strong>: rekenen, taal en lezen.</li>
+      <li>Fout? De app <strong>legt het uit</strong> in makkelijke woorden.</li>
+      <li class="alleen-poster">Voor thuis: <strong>zien waar uw kind staat</strong> en wat het nog kan oefenen.</li>
+      <li><strong>Geen account nodig. Geen reclame.</strong></li>
+    </ul>
+
+    <div class="voorbeeld">
+      <div class="label">Bijvoorbeeld, rekenen groep 8</div>
+      <div class="vraag">0,6 &times; 0,4 = ?</div>
+      <div class="opties"><span>2,4</span><span class="goed">0,24</span><span>0,024</span><span>24</span></div>
+      <div class="uitleg">De uitleg erbij: 6 &times; 4 = 24. Samen staan er twee cijfers achter de komma, dus het antwoord is 0,24.</div>
+    </div>
+
+    <div class="rust"></div>
+
+    <div class="qr-blok">
+      <img id="qr" src="../qr/POSTER-GENERIEK.png" alt="QR-code naar leerkwartier.app" />
+      <div>
+        <h2>Scan en begin vandaag</h2>
+        <div class="url">leerkwartier.app</div>
+        <p id="uitleg">Werkt op elke telefoon, tablet of computer.</p>
+        <div class="code" id="code" hidden></div>
+      </div>
+    </div>
+
+    <div class="voet" id="voet">Oefenen is gratis, gegarandeerd tot en met 2031 · Leerkwartier · leerkwartier.app</div>
+  </div>
+
+  <script>
+    var P = new URLSearchParams(location.search);
+    var code = (P.get('code') || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    var naam = (P.get('naam') || '').slice(0, 60);
+    var s = P.get('s') || 'a4';
+    if (code) {
+      document.getElementById('qr').src = '../qr/' + code + '.png';
+      document.getElementById('uitleg').textContent = 'Met deze code krijgt uw gezin ook de extra’s voor thuis gratis:';
+      var c = document.getElementById('code'); c.hidden = false; c.textContent = code;
+      if (naam) document.getElementById('voet').textContent = 'Via ' + naam + ' · Oefenen is gratis, gegarandeerd tot en met 2031 · leerkwartier.app';
+    }
+    if (s === 'a3' || s === 'post') {
+      document.documentElement.classList.add(s); document.body.classList.add(s);
+      if (s === 'a3') { var st = document.createElement('style'); st.textContent = '@page { size: A3 portrait; margin: 0; }'; document.head.appendChild(st); }
+    }
+  </script>
+</body>
+</html>
