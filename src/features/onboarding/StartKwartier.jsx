@@ -5,6 +5,8 @@
 // en examens. Altijd te stoppen (knop rechtsboven) → persoonlijke pagina.
 // Zie docs/ACTIVATIE-NULMETING-SEP2026.md voor het waarom.
 import LuisterKnop from "../../shared/ui/LuisterKnop.jsx";
+import { useVoorleesAltijd, useVanzelfZeggen, zeg, ZEG } from "../../shared/voorleesModus.js";
+
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import Button from "../../shared/ui/Button.jsx";
 import Card from "../../shared/ui/Card.jsx";
@@ -12,6 +14,12 @@ import MdInline from "../../shared/ui/MdInline.jsx";
 import MeldFout from "../../shared/ui/MeldFout.jsx";
 import { meldAntwoord, vakVanLabel } from "../niveau/signalen.js";
 import { leesSteuntaal } from "../../shared/ui/SteunTik.jsx";
+
+// Tekst om uit te spreken: **vet** eruit; formules (dollartekens of een backslash) niet, de stem leest dan de code op.
+function spreekTekst(t) {
+  const s = String(t ?? "");
+  return !s.trim() || s.includes("$") || s.includes("\\") ? "" : s.replace(/\*+/g, "");
+}
 
 // 🌐 "In mijn taal" (Mark 30 sep 2026): nieuwkomers die vanaf /nieuwkomers naar het gewone start-kwartier
 // overstappen misten een vertaalknop. De vragen komen uit honderden paden zonder vaste vertaling, dus
@@ -107,6 +115,12 @@ export function VraagKaart({ vraag, nummer, totaal, onBeantwoord, onVerder, bron
   const goed = gekozen != null && gekozen === vraag.answer;
   const uitleg = uitlegVan(vraag);
   const hint = gekozen != null && !goed ? vraag.wrongHints?.[gekozen] : null;
+  // 🔊 Voorlezen (3 dec 2026, mail van een moeder over groep 3): staat de voorlees-stand aan (vanzelf
+  // bij groep 3 en lager), dan klinkt de vraag vanzelf en heeft elk antwoord een luisterknop. De
+  // luisterknop bij de vraag staat er altijd. Bij een leestekst niet vanzelf: die heeft een eigen knop.
+  const voorleesAan = useVoorleesAltijd();
+  const vraagSpraak = spreekTekst(vraag.q);
+  useVanzelfZeggen(vraagSpraak, voorleesAan && !vraag.leesTekst, nummer);
   return (
     <Card variant="exercise" padding="md">
       <div style={{ fontSize: 13, color: "var(--color-text-muted)", marginBottom: 6 }}>
@@ -124,7 +138,10 @@ export function VraagKaart({ vraag, nummer, totaal, onBeantwoord, onVerder, bron
           {String(vraag.leesTekst).split(/\n\s*\n/).map((p, k) => <p key={k} style={{ margin: "0 0 10px" }}><MdInline text={p} /></p>)}
         </div>
       )}
-      <p style={S.vraag}><MdInline text={vraag.q} /></p>
+      <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+        {vraagSpraak && <LuisterKnop tekst={vraagSpraak} maat={40} label="Lees de vraag voor" />}
+        <p style={{ ...S.vraag, flex: 1, minWidth: 0 }}><MdInline text={vraag.q} /></p>
+      </div>
       {taal && taal !== "nl" && VERTAAL_TAAL[taal] && (
         vert
           ? <p dir={rtl ? "rtl" : "ltr"} lang={taal} style={{ margin: "-6px 0 12px", fontSize: 15, fontWeight: 700, color: "#ffd166" }}>{vert.q}</p>
@@ -146,10 +163,12 @@ export function VraagKaart({ vraag, nummer, totaal, onBeantwoord, onVerder, bron
             key={i}
             type="button"
             disabled={gekozen != null}
-            onClick={() => { setGekozen(i); onBeantwoord(i === vraag.answer); try { meldAntwoord({ pathId: vraag.pathId || null, vak: vakVanLabel(onderwerpVan(vraag)) || undefined, correct: i === vraag.answer, ms: Date.now() - startRef.current, bron }); } catch { /* */ } }}
+            onClick={() => { if (voorleesAan) { try { zeg(i === vraag.answer ? ZEG.goed : "Nog niet helemaal."); } catch { /* */ } } setGekozen(i); onBeantwoord(i === vraag.answer); try { meldAntwoord({ pathId: vraag.pathId || null, vak: vakVanLabel(onderwerpVan(vraag)) || undefined, correct: i === vraag.answer, ms: Date.now() - startRef.current, bron }); } catch { /* */ } }}
             style={S.optie(state)}
           >
-            <MdInline text={String(opt)} />
+            {voorleesAan && spreekTekst(opt)
+              ? <span style={{ display: "flex", alignItems: "center", gap: 10, width: "100%" }}><LuisterKnop tekst={spreekTekst(opt)} maat={38} label={`Luister naar dit antwoord: ${spreekTekst(opt)}`} /><span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}><MdInline text={String(opt)} /></span></span>
+              : <MdInline text={String(opt)} />}
             {vert?.options?.[i] && String(vert.options[i]).trim().toLowerCase() !== String(opt).trim().toLowerCase() && <span dir={rtl ? "rtl" : "ltr"} lang={taal} style={{ display: "block", fontSize: 13.5, fontWeight: 600, opacity: .85, marginTop: 2 }}>{vert.options[i]}</span>}
           </button>
         );

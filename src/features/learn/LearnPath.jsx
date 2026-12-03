@@ -64,7 +64,7 @@ import { noteerAntwoord } from "../../shared/herhaalNieuwkomers.js";
 import { SteunVraag, SteunOptie, SteunTekst, SteunCtx, UI_STEUN, UI_GETAL, maakSteunMap, steunGoed, useSteun, leesSteuntaal } from "../../shared/ui/SteunTik.jsx";
 import LuisterKnop from "../../shared/ui/LuisterKnop.jsx";
 import VoorleesSchakelaar from "../../shared/ui/VoorleesSchakelaar.jsx";
-import { useVoorleesAltijd, useVanzelfZeggen, zeg, stopZeggen, ZEG } from "../../shared/voorleesModus.js";
+import { useVoorleesAltijd, useVanzelfZeggen, zeg, stopZeggen, ZEG, kindIsJong } from "../../shared/voorleesModus.js";
 import { zetKlankStand } from "../../shared/klanken.js";
 
 // Nieuwkomerpaden: korte titel ("Woorden" i.p.v. "Woorden — je eerste … (nieuwkomers)"), zodat hij
@@ -1278,7 +1278,8 @@ export default function LearnPath({ pathId, initialStepIdx, userName, authUser, 
       <div style={{ padding: "10px 18px 28px" }} onClickCapture={stopVanzelfBijLeesVoor}>
         {/* 🔊 Aan/uit voor "alles voorlezen" (Mark 29 sep 2026): op nieuwkomerpaden hier, zodat ook
             de juf het in de les kan aanzetten voor een kind dat nog niet leest. */}
-        {isNieuwkomerPad && (
+        {/* 3 dec 2026: ook voor een kind in groep 3 of 4, zodat thuis iemand het aan of uit kan zetten. */}
+        {(isNieuwkomerPad || kindIsJong(4)) && (
           <div style={{ marginTop: 4, marginBottom: 6 }}><VoorleesSchakelaar compact /></div>
         )}
         {/* Eyebrow — geeft context (vak · stap-info) zonder lawaai. Patroon
@@ -2389,7 +2390,7 @@ function Overview({ path, completedSteps, firstUnfinishedIdx, progressPct, onPic
       <Header onBack={onBack} onHome={onHome} title={korteTitel(path)} emoji={path.emoji} />
 
       <div style={{ padding: "16px 18px 8px" }}>
-        {nieuwkomer && (
+        {(nieuwkomer || kindIsJong(4)) && (
           <div style={{ marginBottom: 12 }}><VoorleesSchakelaar compact /></div>
         )}
         {/* Mark feedback 2026-05-12: pad-intro bij examen-paden moet

@@ -6,16 +6,47 @@
 import { useEffect, useState } from "react";
 import { spreekMetMeelezen } from "./spraakTekst.js";
 import { spreekMetKlanken, klankStandAan } from "./klanken.js";
+import { huidigeKindGroep } from "../utils.js";
 
 const KEY = "lk_voorlees_altijd";
+const KEY_JONG_UIT = "lk_voorlees_jong_uit";
 const EVENT = "lk-voorlees-altijd";
 
+// 🔊 Jonge lezers (3 dec 2026, mail van een moeder: "kinderen tot en met groep 3 vinden het lastig om
+// de vragen te lezen"): staat het kind dat nu oefent in groep 3 of lager, dan is de voorlees-stand
+// vanzelf aan. Uitzetten kan met de schakelaar; dat onthoudt het toestel apart (KEY_JONG_UIT), zodat
+// een oudere zus op hetzelfde toestel er niets van merkt. De groep komt uit het gekozen profiel.
+export function groepVanKind() {
+  try {
+    const g = huidigeKindGroep();
+    if (g) { const m = g.match(/^groep(\d{1,2})$/); return m ? +m[1] : null; }
+    const u = JSON.parse(localStorage.getItem("ls_user") || "{}");
+    if (u.schoolType) return null;                       // middelbare school: "klas 3" is geen groep 3
+    const s = String(u.level || "").trim().toLowerCase();
+    const m = s.match(/^(?:groep\s*)?(\d{1,2})$/);
+    return m ? +m[1] : null;
+  } catch { return null; }
+}
+export function kindIsJong(max = 3) {
+  const g = groepVanKind();
+  return g != null && g >= 1 && g <= max;
+}
+
 export function voorleesAltijd() {
-  try { return localStorage.getItem(KEY) === "1"; } catch { return false; }
+  try {
+    if (localStorage.getItem(KEY) === "1") return true;
+    return kindIsJong() && localStorage.getItem(KEY_JONG_UIT) !== "1";
+  } catch { return false; }
 }
 
 export function zetVoorleesAltijd(aan) {
-  try { if (aan) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY); } catch { /* */ }
+  try {
+    if (kindIsJong()) {
+      // jong kind: alleen de eigen uit-vlag omzetten; een oude vaste stand gaat mee uit
+      if (aan) localStorage.removeItem(KEY_JONG_UIT);
+      else { localStorage.setItem(KEY_JONG_UIT, "1"); localStorage.removeItem(KEY); }
+    } else if (aan) localStorage.setItem(KEY, "1"); else localStorage.removeItem(KEY);
+  } catch { /* */ }
   try { window.dispatchEvent(new CustomEvent(EVENT, { detail: !!aan })); } catch { /* */ }
 }
 
