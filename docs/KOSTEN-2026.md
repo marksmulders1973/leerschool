@@ -5,7 +5,7 @@
 > **aanloopkosten** en in het eerste jaar aftrekbaar. Claude werkt dit bestand bij bij elke
 > mail-check waarin een factuur/kostenpost langskomt; Mark vult aan wat alleen hij weet.
 >
-> ⚠️ BTW-kolom is informatief: bij KOR-keuze (huidig plan) wordt btw NIET teruggevraagd.
+> ⚠️ BTW (aangepast 6 dec 2026, besluit Mark 28 okt): de btw op de kosten van 2026 wordt WEL teruggevraagd, in de btw-aangifte over het 4e kwartaal (indienen 1 t/m 31 jan 2027). De KOR gaat pas in op 1 jan 2027; vanaf dan kan het niet meer. Per rij het btw-bedrag noteren.
 
 ## Bevestigde kosten (bedragen van Mark 25 aug — "alles zwart op wit", betaald met ICS-creditcard)
 

@@ -31,11 +31,48 @@
 
 ---
 
-## Week 45 (ma 2 nov – zo 8 nov) — ⚠️ weken 41-44 ontbreken nog (reconstructie uit git/verzendlogs volgt als voorstel)
-| Dag | Uren | Wat | Bewijs |
-|---|---|---|---|
-| do 5 nov | 7,0 | Ooievaarspas dag 1 + jaarcode, Speelgoedbeurs-pakket en antwoord, marketeer-ronde (v1057), eerste 5 vragen (v1058), werkblad verhoudingstabellen + ouderkaart + mail (v1059-1060), dagrapport | git 14:31–21:52 (14 commits), Resend-log 18:05, sessie tot 00:30 |
-| do 5 nov | 1,0 | offline 15 %-vuistregel (gesprekken, Brians werkblad bekeken) | vuistregel Mark 28 aug |
+## Weken 40 (rest) t/m 49 (vr 2 okt 09:45 – zo 6 dec 16:10) — ✅ GOEDGEKEURD door Mark zo 6 dec 2026 ("alles klopt"); voorstel van Claude, zelfde dag
+
+**Stand (goedgekeurd 6 dec): ~998 + 171 + 25,5 + 28 (flyers Gorinchem, verklaring Mark) = ~1.222 uur. Nog ±3 uur nodig vóór do 31 dec; zonder de flyer-uren ±31** (dat is ±27 sessie-uren
+plus de 15 %-regel, ofwel ±7,5 sessie-uur per week). De laatste drie weken stonden op 2, 7 en 8 uur: op dit tempo wordt het krap.
+
+**Methode.** Dezelfde regel als de goedgekeurde reconstructie: per dag de tijd tussen het eerste en het laatste
+bewijspunt, een gat telt als een kwartier, plus een half uur opstart, maximaal 10 uur per dag. Een sessie na
+middernacht (tot 04:00) hoort bij de dag ervoor.
+- **vr 2 okt t/m do 29 okt:** alleen git-commits in `leerschool` (gat groter dan 1,5 uur = kwartier). Van deze weken zijn
+  geen sessie-logboeken bewaard; werk zonder commit (dagrapport, mail, analyse) zit er dus niet in. Dit onderschat.
+- **vr 30 okt t/m zo 6 dec:** git-commits plus de vragen die Mark zelf typte in de Claude-sessies (bewaard in
+  `~/.claude/projects`, 26 bestanden). Strenger gat: 45 minuten. Per dag het hoogste van "alleen git" en "git + eigen vragen".
+- **Niet meegeteld:** alles wat Brian, Olivia of Deianera typten (ruim 260 vragen) · 163 vragen van Mark over privézaken
+  (3D-printer en -modellen, crypto-wallets, privémail, pc opruimen), herkend op trefwoord; een vraag zonder trefwoord
+  volgt het onderwerp van de vraag ervoor · tijd dat Claude alleen doorwerkte zonder dat Mark iets typte, buiten de gat-regel.
+- **Zwakke plekken:** de trefwoordenfilter is grof (een enkele privé-vraag kan zijn meegeteld, een enkele zakelijke
+  weggevallen) · op commit-dagen zit ook werk dat Claude zelfstandig deed terwijl Mark weg was; dat was in de
+  goedgekeurde weken ook zo. Het rekenscript staat in de sessie-scratchpad (`uren.py`) en is opnieuw te draaien.
+
+| Week | Sessie-uren | Dagen | Per dag (uren) | Wat (uit git en sessies) |
+|---|---|---|---|---|
+| 40, rest (vr 2 – zo 4 okt) | 6,5 | 3 | vr 1 (avond) · za 3,5 · zo 2 | vervolg prijspagina/nieuwkomers, 34 commits |
+| 41 (5 – 11 okt) | 20,5 | 5 | ma 4,5 · di 4,5 · wo 6 · do 3 · vr 2 | 343 commits (di 6 okt 206: taalcontrole/vraagherstel in bulk), Play Store-traject, 40 gemeentemails |
+| 42 (12 – 18 okt) | 23,5 | 6 | di 5 · wo 7 · do 4 · vr 2,5 · za 0,5 · zo 4,5 | code-login (v955), Spoor 1 nieuwsbrief-partners, campagne zelf denken, Spark Fest-dag (zo 18 okt) |
+| 43 (19 – 25 okt) | 16 | 7 | ma 1 · di 2,5 · wo 2,5 · do 0,5 · vr 4 · za 2,5 · zo 3 | groeiplan 4 punten (v974-977), koppelen hersteld (v978), kort dagrapport, Spoor 2 |
+| 44 (26 okt – 1 nov) | 29,5 | 7 | ma 6 · di 5,5 · wo 3,5 · do 1,5 · vr 6 · za 3 · zo 3,5 | Kinderscherm eenvoud, startset porties van 10 (v1024), KOR-aanmelding (do 29 okt), vervolgsets B1-B10 nagekeken (vr 88 commits), Farsi (v1036) |
+| 45 (2 – 8 nov) | 33 | 7 | ma 1,5 · di 9 · wo 5 · do 6,5 · vr 7,5 · za 2,5 · zo 1 | park-poppetjes (v1050), Play Console + Altares, Ooievaarspas dag 1, marketeer-ronde, poort aan (vr 6 nov), Pinterest |
+| 46 (9 – 15 nov) | 25 | 6 | ma 10 · di 4 · wo 5,5 · do 2 · vr 2 · zo 1,5 | startpagina vak-knoppen, weekplanner, bedrieger-woordspel, scan je huiswerk (v1089-92), robots + firewall, events_actief |
+| 47 (16 – 22 nov) | 2 | 3 | di 1 · wo 0,5 · vr 0,5 | dagrapporten, /dierentuin-fout nagelopen |
+| 48 (23 – 29 nov) | 7 | 3 | ma 2,5 · wo 2,5 · do 2 | gebruiksanalyse, Doorstroomtoets-actie € 19,50, Google Ads-concept, zoekpagina's (v1098) |
+| 49 (30 nov – zo 6 dec 16:10) | 8 | 4 | ma 4 · di 2 · do 1,5 · zo 0,5 | januari-oproep partners, profielsprong (v1099), Ooievaar-jaarcode (v1100), voorlezen groep 3 (v1101), dagrapport + dit voorstel |
+| **Subtotaal sessie-uren** | **171** | 51 | | |
+| Offline 15 % over 171 | 25,5 | | | vuistregel Mark 28 aug |
+| 📦 Losse klus wk 49: flyers uitdelen bij de supermarkt in Gorinchem | 28 | 7 | 4 uur per dag, ma 30 nov t/m zo 6 dec | **verklaring Mark, zo 6 dec 2026 16:20** ("afgelopen week heb ik de laatste flyers uitgedeeld bij de supermarkt in gorinchem, 4 uur per dag, 7 dagen"). Valt buiten de 15 %-regel. Bewijs nog aanvullen: welke supermarkt, tijden, aantal flyers, foto/toestemming; in de bezoekcijfers van die week is geen aparte flyer-instroom te zien (algemene QR, niet te onderscheiden van "direct"). |
+| **Totaal voorstel** | **224,5** | | | 171 + 25,5 + 28 |
+
+De eerdere losse regel "do 5 nov 7,0 + 1,0" is in dit voorstel opgegaan (do 5 nov = 6,5 + 15 %).
+
+**Wat Mark doet:** per week "klopt" of een ander getal · grote losse klussen buiten de computer noemen, die komen er apart
+bovenop (nooit dubbel met de 15 %). Waar ik aan denk, maar wat ik niet kan zien: Spark Fest zo 18 okt (was je erbij, met
+reistijd?) · de reclame-opstelling met de modeltrein · pakketten en post (Speelgoedbeurs 5 nov, flyers) · bellen met
+partners · de app testen op je telefoon · in oktober de dagen 10, 11 en 12 en de avonden zonder commit.
 
 ## Week 40 (ma 28 sep – zo 4 okt)
 
@@ -179,7 +216,9 @@ maildata vanaf juni.
 | Offline 15% over die 591,5 | ~89 | | vuistregel Mark 28 aug; grote losse klussen (flyers posten, bellen) nog apart door Mark aan te vullen |
 | **Totaal t/m 23 aug (voorstel)** | **~790** | | 80 + 30 + 591,5 + 89 |
 
-**Doorrekening urencriterium 2026 (stand 2 okt ochtend):** ~998 (stand 1 okt avond ~995 + 3 u vr-ochtend). Nog ±227 u = ±18 u/week tot 31 dec.
+**Doorrekening urencriterium 2026 (stand zo 6 dec, goedgekeurd door Mark "alles klopt"):** ~998 + 224,5 = **~1.222** (incl. 28 u flyers Gorinchem, verklaring Mark 6 dec). Nog ±3 u vóór 31 dec; zonder de flyer-uren ±31 (±7,5 sessie-uur per week + 15 %). Zie het voorstel-blok bovenaan.
+
+**(oud) Doorrekening urencriterium 2026 (stand 2 okt ochtend):** ~998 (stand 1 okt avond ~995 + 3 u vr-ochtend). Nog ±227 u = ±18 u/week tot 31 dec.
 
 **(oud) Doorrekening urencriterium 2026 (stand 30 sep):** ~790 t/m 23 aug + wk 35-39 goedgekeurd + wk 40 t/m wo ≈ **~981** (29 sep-stand 970 + 8 u sessie 29/30 sep + 3 u wo overdag). Nog ±244 u = ±19 u/week tot 31 dec. (Oude stand 16 sep: ~890.)
 Nog 15 weken × ~25-28 u = ~375-420 → **~1.265-1.310 → de 1.225 wordt gehaald**, mits het huidige ritme
