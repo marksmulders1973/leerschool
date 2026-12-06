@@ -2,6 +2,16 @@
 
 > Lees dit eerst. Overrides default-gedrag.
 
+## ⚡ DAGRAPPORT = KORTE VORM (Mark 6 dec 2026: abonnement naar Pro per 26 dec, "maak het dagrapport zo minimaal dat het wel werkt")
+
+> Dit gaat vóór alle dagrapport-regels verderop in dit bestand. Die beschrijven de oude, uitgebreide vorm en gelden alleen nog als Mark uitdrukkelijk om "het uitgebreide dagrapport" vraagt.
+
+- **"dagrapport" = één commando:** `node scripts/dagrapport-kort.mjs` (met `--mail` als Mark het ook in zijn mail wil). Het script haalt alle cijfers in één aanroep op (databasefunctie `dagrapport_cijfers`, sleutel in `~/.claude/dagrapport.env`), maakt één A4 in `Desktop\dagrapport` en opent hem. Mark kan het ook zelf starten met `Desktop\Dagrapport.bat`, zonder Claude.
+- **Daarna in de chat hoogstens 5 regels**, uit de tekst die het script afdrukt: teller, wat opvalt, en wat Mark moet doen. Geen eigen query's, geen HTML bouwen, geen agents, geen kompas-rij, geen ideeën tenzij er echt iets is.
+- **Mailcheck alleen als Mark erom vraagt** ("mailcheck"): één Gmail-zoekopdracht `newer_than:2d -in:sent`, alleen threads van mensen openen. Daarna `docs/DAGRAPPORT-NOTITIES.md` bijwerken (acties en agenda, hoogstens 6 regels per kopje, datum "Bijgewerkt"); dat bestand wordt letterlijk in de PDF gedrukt.
+- **Zuinig werken:** geen memory-bestanden lezen die niet nodig zijn, geen grote bestanden in hun geheel lezen, geen social-, reactie- of agent-rondes. Eén onderwerp per sessie.
+- **Open meldingen** staan in de PDF; beantwoorden alleen als Mark het vraagt.
+
 ## 🔴🔴🔴 STAANDE OPDRACHT (Mark 6 nov 2026): 10 BETALENDE KLANTEN — elke dag bovenaan
 
 > Mark, 6 nov 2026 (remote): "doe alles in je macht zelfstandig tot ik 10 betalende klanten heb, zet dat dagelijks bovenaan je taak."
