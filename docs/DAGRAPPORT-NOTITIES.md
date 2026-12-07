@@ -4,11 +4,11 @@ Dit bestand wordt letterlijk afgedrukt in het korte dagrapport (`scripts/dagrapp
 Alleen regels die met "- " beginnen onder Acties en Agenda komen in de PDF. Houd het kort: hoogstens 6 per kopje.
 Claude werkt dit bij na een mailcheck; Mark mag het ook zelf aanpassen.
 
-Bijgewerkt: zo 6 dec 2026
+Bijgewerkt: ma 7 dec 2026
 
 ## Acties
 
-- **Schoolmail (60 scholen):** "stuur maar". Moet vóór vr 18 dec, daarna leest geen school hem tot januari.
+- **Schoolmail verstuurd ma 7 dec** (60 nieuwe scholen, vraag om hun oordeel). Antwoorden komen op hallo@: vraag om "mailcheck". Tweede lijst van 60 kan vóór vr 18 dec.
 - **Leergeld-mail (96 stichtingen, versie met 50):** "stuur maar". Niet op dezelfde dag als de schoolmail.
 - **Antwoord aan Mariam:** "stuur maar". Voorlezen voor groep 3 staat sinds 3 dec in de app.
 - **Januari-oproep:** "doe maar" op 5 januari bevestigen aan alle 20, vóór vr 18 dec.
