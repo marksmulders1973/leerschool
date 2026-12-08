@@ -12,6 +12,15 @@ import supabase from "../../supabase.js";
 import { useCanUseFeature } from "../../subscription/useSubscription.js";
 import ProefweekKnop from "../../subscription/ProefweekKnop.jsx";
 import ScanIcoon from "./ScanIcoon.jsx";
+import { lesZichtbaar } from "./scanVlag.js";
+
+// 🧭 Leer wat je wilt (Mark 8 dec 2026): een onderwerp typen. De server zoekt eerst een bestaande les
+// (eigen of al eens gemaakt) en maakt er anders één (api/maak-les.js). Eerst achter een proefvlag.
+const BANDEN = [["groep3-4", "Groep 3 of 4"], ["groep5-6", "Groep 5 of 6"], ["groep7-8", "Groep 7 of 8"]];
+const BAND = "lk_les_band";
+const BEWAAR_LES = "lk_les_laatste"; // alleen de uitkomst (welke les), weg als het tabblad sluit
+const bandUitGroep = (g) => (g >= 7 ? "groep7-8" : g >= 5 ? "groep5-6" : g >= 3 ? "groep3-4" : null);
+function leesBand() { try { const b = localStorage.getItem(BAND); return BANDEN.some(([id]) => id === b) ? b : ""; } catch { return ""; } }
 
 // 🎟️ Mark 11 nov 2026: "4 gratis proefscans, dan betalen." De server telt (api/scan-huiswerk.js);
 // hier onthouden we alleen de laatste stand die de server meldde, om het vooraf te kunnen tonen.
@@ -98,6 +107,13 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
   const [fout, setFout] = useState("anders");
   const cameraRef = useRef(null);
   const kiesRef = useRef(null);
+  const lesAan = lesZichtbaar();
+  const [onderwerp, setOnderwerp] = useState("");
+  const [band, setBand] = useState(leesBand);
+  const [lesUitkomst, setLesUitkomst] = useState(null); // { soort, les, onderdeel, titel, lesTitel, nieuw } of { soort: "niet" | "rekenen" | "niet-gelukt" }
+  const [bezigMet, setBezigMet] = useState("blad"); // blad | les
+  const [duurtLang, setDuurtLang] = useState(false);
+  const kiesBand = (b) => { setBand(b); try { localStorage.setItem(BAND, b); } catch { /* */ } };
 
   useEffect(() => {
     try { track("scan_open"); } catch { /* */ }
@@ -105,6 +121,11 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
     try {
       const vorige = JSON.parse(sessionStorage.getItem(BEWAAR) || "null");
       if (vorige?.doelen?.length) { setUitkomst(vorige); setStand("klaar"); }
+    } catch { /* */ }
+    // Terug uit een les die je via "Wat wil je leren?" opende: dan staat die uitkomst er nog.
+    try {
+      const les = JSON.parse(sessionStorage.getItem(BEWAAR_LES) || "null");
+      if (les?.soort && lesZichtbaar()) { setLesUitkomst(les); setStand("les"); }
     } catch { /* */ }
   }, []);
 
@@ -159,8 +180,54 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
     }
   }
 
+  // 🧭 Zoek een les bij een onderwerp, of laat er één maken. `bron` = typen of scan-doel (voor de meting).
+  async function zoekLes(tekst, metBand, bron) {
+    const vraag = String(tekst || "").trim();
+    if (vraag.length < 2 || !metBand) return;
+    setBezigMet("les");
+    setDuurtLang(false);
+    setStand("bezig");
+    const klok = setTimeout(() => setDuurtLang(true), 4000);
+    try { track("les_vraag", { bron, band: metBand }); } catch { /* */ }
+    try {
+      const resp = await fetch("/api/maak-les", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", ...partnerHeader(), ...(await inlogKop()) },
+        body: JSON.stringify({ onderwerp: vraag.slice(0, 80), band: metBand, uid: apparaatId() }),
+      });
+      const data = await resp.json().catch(() => ({}));
+      if (data?.proef) zetProef(Number(data.proef.gebruikt));
+      if (resp.status === 402) {
+        zetProef(Math.max(GRATIS_PROEFSCANS, Number(data?.proef?.gebruikt) || 0));
+        try { track("scan_poort", { waar: "les-maken" }); } catch { /* */ }
+        setPoortVanServer(true);
+        setStand("start");
+        return;
+      }
+      if (!resp.ok) { toonFout(data?.error === "op-voor-vandaag" || data?.error === "druk" ? data.error : "anders"); return; }
+      const uit = data?.error ? { soort: data.error === "niet-gelukt" ? "niet-gelukt" : "fout", titel: data.titel || "" } : data;
+      if (uit.soort === "fout" || !uit.soort) { toonFout("anders"); return; }
+      // Geen getypte tekst in het meetpunt: alleen de nette titel die de server teruggeeft.
+      try { track("les_uitkomst", { soort: uit.soort, nieuw: uit.nieuw ? 1 : 0, titel: uit.titel || "", les: uit.les || "", band: metBand, bron }); } catch { /* */ }
+      setLesUitkomst(uit);
+      try { if (uit.les) sessionStorage.setItem(BEWAAR_LES, JSON.stringify(uit)); } catch { /* */ }
+      setStand("les");
+    } catch {
+      toonFout("anders");
+    } finally {
+      clearTimeout(klok);
+      setBezigMet("blad");
+    }
+  }
+  const lesWeg = () => {
+    try { sessionStorage.removeItem(BEWAAR_LES); } catch { /* */ }
+    setLesUitkomst(null);
+    setStand(uitkomst?.doelen?.length ? "klaar" : "start");
+  };
+
   const opnieuw = () => {
-    try { sessionStorage.removeItem(BEWAAR); } catch { /* */ }
+    try { sessionStorage.removeItem(BEWAAR); sessionStorage.removeItem(BEWAAR_LES); } catch { /* */ }
+    setLesUitkomst(null);
     setUitkomst(null);
     setStand("start");
   };
@@ -234,12 +301,41 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
           </>
         )}
 
+          {/* Het typveld staat er ook als de gratis scans op zijn: een les die al bestaat blijft voor iedereen vrij. */}
+        {stand === "start" && lesAan && (
+            <form
+              onSubmit={(e) => { e.preventDefault(); zoekLes(onderwerp, band, "typen"); }}
+              style={{ marginTop: 10, paddingTop: 18, borderTop: "1px solid rgba(255,255,255,.15)", display: "flex", flexDirection: "column", gap: 12 }}
+            >
+              <h2 style={{ fontSize: 20, fontWeight: 900, margin: 0, color: "#fff", textAlign: "center" }}>Of typ wat je wilt leren</h2>
+              <label htmlFor="lk-les-onderwerp" style={{ ...klein, fontSize: 15 }}>Bijvoorbeeld: vulkanen, de Romeinen of hoe een regenboog werkt</label>
+              <input
+                id="lk-les-onderwerp" type="text" value={onderwerp} maxLength={80} autoComplete="off" enterKeyHint="search"
+                onChange={(e) => setOnderwerp(e.target.value)} placeholder="Typ hier een onderwerp"
+                style={{ width: "100%", boxSizing: "border-box", minHeight: 52, borderRadius: 14, border: "2px solid rgba(255,255,255,.35)", background: "rgba(0,0,0,.25)", color: "#fff", fontSize: 17, padding: "10px 14px", fontFamily: "system-ui" }}
+              />
+              <div role="group" aria-label="In welke groep zit je?" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <span style={{ ...klein, fontSize: 15, color: "var(--color-text, #E6EBF5)", fontWeight: 700 }}>In welke groep zit je?</span>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+                  {BANDEN.map(([id, naam]) => (
+                    <button key={id} type="button" aria-pressed={band === id} onClick={() => kiesBand(id)}
+                      style={{ minHeight: 44, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "system-ui", fontWeight: 700, fontSize: 15, color: "#fff", background: band === id ? "#15803d" : "transparent", border: `2px solid ${band === id ? "#22c55e" : "rgba(255,255,255,.35)"}` }}>
+                      {naam}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button type="submit" disabled={onderwerp.trim().length < 2 || !band} style={{ ...groot, opacity: onderwerp.trim().length < 2 || !band ? 0.5 : 1 }}>Zoek een les</button>
+              <p style={klein}>Is er nog geen les? Dan maken we er één voor je. Typ geen namen van mensen die je kent.</p>
+            </form>
+          )}
+
         {stand === "bezig" && (
           <div role="status" aria-live="polite" style={{ textAlign: "center", padding: "32px 0", display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>
             <div className="lk-scan-draai" style={{ width: 44, height: 44, borderRadius: "50%", border: "4px solid rgba(255,255,255,.2)", borderTopColor: "#69f0ae", animation: "lkScanDraai 1s linear infinite" }} />
             <style>{"@keyframes lkScanDraai{to{transform:rotate(360deg)}} @media (prefers-reduced-motion: reduce){.lk-scan-draai{animation:none!important}}"}</style>
-            <div style={{ fontSize: 18, fontWeight: 800, color: "#fff" }}>Ik lees je blad…</div>
-            <p style={klein}>Dit duurt een paar tellen.</p>
+            <div style={{ fontSize: 18, fontWeight: 800, color: "#fff" }}>{bezigMet === "les" ? (duurtLang ? "Ik maak een les voor je…" : "Ik zoek een les…") : "Ik lees je blad…"}</div>
+            <p style={klein}>{bezigMet === "les" && duurtLang ? "Dit duurt ongeveer een minuut. Blijf even op dit scherm." : "Dit duurt een paar tellen."}</p>
           </div>
         )}
 
@@ -269,12 +365,50 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
                   <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
                     <span>{d.doel}</span>
                     <span style={{ fontSize: 13, fontWeight: 600 }}>Hier hebben we nog geen les voor. We hebben het genoteerd.</span>
+                    {lesAan && (
+                      <button type="button" onClick={() => zoekLes(d.doel, bandUitGroep(Number(uitkomst.groep)) || band || "groep5-6", "scan-doel")}
+                        style={{ alignSelf: "flex-start", marginTop: 6, minHeight: 40, padding: "6px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "system-ui", fontWeight: 800, fontSize: 14, color: "#fff", background: "#15803d", border: "2px solid #22c55e" }}>
+                        Maak hier een les voor
+                      </button>
+                    )}
                   </span>
                 </div>
               ),
             )}
             <button type="button" style={rustig} onClick={opnieuw}>Scan nog een blad</button>
           </>
+        )}
+
+        {stand === "les" && lesUitkomst && (
+          <div role="status" aria-live="polite" style={{ display: "flex", flexDirection: "column", gap: 14, textAlign: "center" }}>
+            {lesUitkomst.les ? (
+              <>
+                <h2 style={{ fontSize: 22, fontWeight: 900, margin: 0, color: "#fff" }}>{lesUitkomst.nieuw ? "Je les is klaar" : "We hebben een les voor je"}</h2>
+                <button type="button" style={{ ...groot, justifyContent: "flex-start", textAlign: "left", background: "var(--color-bg-elevated, #1A2541)", border: "2px solid #22c55e", fontSize: 17 }}
+                  onClick={() => { try { track("les_open", { les: lesUitkomst.les, soort: lesUitkomst.soort }); } catch { /* */ } onOpenLes(lesUitkomst.les, lesUitkomst.onderdeel ? lesUitkomst.onderdeel - 1 : 0); }}>
+                  <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+                    <span>{lesUitkomst.titel || lesUitkomst.lesTitel}</span>
+                    <span style={{ fontSize: 13, fontWeight: 600, color: "var(--color-text-muted, #9AA8C0)" }}>Uitleg en oefenen</span>
+                  </span>
+                </button>
+                {lesUitkomst.nieuw && <p style={klein}>Deze les is nieuw gemaakt en nagekeken. Zie je toch iets dat niet klopt? Tik dan onder de vraag op "Klopt er iets niet?".</p>}
+              </>
+            ) : (
+              <>
+                <h2 style={{ fontSize: 21, fontWeight: 900, margin: 0, color: "#fff" }}>
+                  {lesUitkomst.soort === "rekenen" ? "Hier hebben we nog geen les voor" : lesUitkomst.soort === "niet-gelukt" ? "Deze les lukte niet goed genoeg" : "Hier kan ik geen les over maken"}
+                </h2>
+                <p style={{ ...klein, fontSize: 16, color: "var(--color-text, #E6EBF5)" }}>
+                  {lesUitkomst.soort === "rekenen"
+                    ? "Lessen over rekenen maken we zelf, zodat elke som klopt. We hebben je onderwerp genoteerd."
+                    : lesUitkomst.soort === "niet-gelukt"
+                      ? "We laten alleen lessen zien die goed zijn nagekeken. Probeer het nog een keer, of typ het met andere woorden. Dit kostte je geen gratis scan."
+                      : "Typ een onderwerp van school, bijvoorbeeld vulkanen, de Romeinen of het weer."}
+                </p>
+              </>
+            )}
+            <button type="button" style={rustig} onClick={lesWeg}>{uitkomst?.doelen?.length ? "Terug naar je blad" : "Zoek iets anders"}</button>
+          </div>
         )}
 
         {stand === "fout" && (

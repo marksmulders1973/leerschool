@@ -123,7 +123,7 @@ const SB = () => ({
 
 // Heeft dit account het Familie-pakket? Betaald, proefweek of partnercode: dezelfde drie wegen als
 // src/subscription/useSubscription.js, maar door de server nagevraagd (niet te vervalsen in de browser).
-async function heeftFamilie(req, uid) {
+export async function heeftFamilie(req, uid) {
   const { base, anon, service } = SB();
   const token = String(req.headers.get("authorization") || "").replace(/^Bearer\s+/i, "");
   if (!base || !anon || !token) return false;
@@ -156,7 +156,7 @@ async function heeftFamilie(req, uid) {
 // Hoeveel scans deed dit apparaat ooit? De databasefunctie scan_proef_teller telt de dagrijen
 // `uid:scan:<uid>` op (supabase/migrations/20261111_scan_proef_teller.sql). Lukt het tellen niet of
 // komt er geen gewoon getal terug, dan null: de scan gaat dan door (de dagplafonds blijven gelden).
-async function scansOoit(uid) {
+export async function scansOoit(uid) {
   const { base, service } = SB();
   if (!base || !service) return null;
   try {

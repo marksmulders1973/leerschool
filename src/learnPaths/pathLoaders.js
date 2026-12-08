@@ -38,8 +38,29 @@ for (const entry of pathManifest) {
 // elke keer opnieuw downloaden.
 const _resolved = new Map();
 
+// 🧭 Gemaakte lessen (8 dec 2026, "Leer wat je wilt"): een les die op verzoek is gemaakt staat niet in
+// de app zelf maar in de tabel gemaakte_lessen. Het id is "gemaakt-<nummer van de rij>". Zolang de
+// maker hem nog niet heeft nagekeken (status 'nieuw') staat dat eerlijk boven de les.
+export const GEMAAKT_VOORVOEGSEL = "gemaakt-";
+export const isGemaakteLes = (id) => typeof id === "string" && id.startsWith(GEMAAKT_VOORVOEGSEL);
+async function laadGemaakteLes(id) {
+  const { default: supabase } = await import("../supabase.js");
+  const { data, error } = await supabase.from("gemaakte_lessen").select("les, status").eq("id", id.slice(GEMAAKT_VOORVOEGSEL.length)).maybeSingle();
+  if (error || !data?.les?.steps?.length) throw new Error("gemaakte les niet gevonden");
+  const les = { ...data.les, id };
+  if (data.status === "nieuw") {
+    les.intro = [les.intro, "Deze les is nieuw gemaakt met de computer en daarna nagekeken door een tweede computer. Zie je toch iets dat niet klopt? Tik dan onder de vraag op \"Klopt er iets niet?\"."].filter(Boolean).join(" ");
+  }
+  return les;
+}
+
 export async function getLearnPath(id) {
   if (_resolved.has(id)) return _resolved.get(id);
+  if (isGemaakteLes(id)) {
+    const les = await laadGemaakteLes(id);
+    _resolved.set(id, les);
+    return les;
+  }
   const loader = _idToLoader[id];
   if (!loader) return null;
   const data = await loader();

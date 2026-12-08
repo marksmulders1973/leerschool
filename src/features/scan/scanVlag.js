@@ -24,3 +24,26 @@ export function scanZichtbaar() {
     return new URLSearchParams(window.location.search).get("scan") === "1";
   } catch { return false; }
 }
+
+// 🧭 Leer wat je wilt (Mark 8 dec 2026): een onderwerp typen → bestaande les of een nieuw gemaakte les.
+// Eerst als proef, alleen op apparaten waar hij is aangezet:
+//   aanzetten:  leerkwartier.app/scan-huiswerk?les=1
+//   uitzetten:  leerkwartier.app/?les=0
+// Voor iedereen aanzetten = LES_VOOR_IEDEREEN op true (en dan ook de privacytekst bijwerken).
+const LES_SLEUTEL = "lk_les_aan";
+const LES_VOOR_IEDEREEN = false;
+(function leesLesUrl() {
+  if (typeof window === "undefined") return;
+  try {
+    const v = new URLSearchParams(window.location.search).get("les");
+    if (v === "1") localStorage.setItem(LES_SLEUTEL, "1");
+    if (v === "0") localStorage.removeItem(LES_SLEUTEL);
+  } catch { /* privévenster zonder opslag */ }
+})();
+export function lesZichtbaar() {
+  if (LES_VOOR_IEDEREEN) return true;
+  try {
+    if (localStorage.getItem(LES_SLEUTEL) === "1") return true;
+    return new URLSearchParams(window.location.search).get("les") === "1";
+  } catch { return false; }
+}

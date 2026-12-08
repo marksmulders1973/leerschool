@@ -2,7 +2,7 @@ import { lesAfVoorPlan } from "../../shared/weekplan.js";
 import { useState, useEffect, useMemo, useRef, useCallback, useContext } from "react";
 import supabase from "../../supabase";
 import { metLinkId } from "../../shared/koppeling.js";
-import { getLearnPath as lazyGetLearnPath } from "../../learnPaths/pathLoaders.js";
+import { getLearnPath as lazyGetLearnPath, isGemaakteLes } from "../../learnPaths/pathLoaders.js";
 import pathManifest from "../../learnPaths/pathManifest.generated.json";
 import MiniQuiz from "../practice/MiniQuiz.jsx";
 import MdInline from "../../shared/ui/MdInline.jsx";
@@ -762,7 +762,7 @@ export default function LearnPath({ pathId, initialStepIdx, userName, authUser, 
 
   if (!path) {
     // Onderscheid loading (pad bestaat, nog niet geladen) van niet-gevonden.
-    const existsInManifest = pathManifest.some((p) => p.id === pathId);
+    const existsInManifest = isGemaakteLes(pathId) || pathManifest.some((p) => p.id === pathId);
     if (existsInManifest) {
       if (pathLoadError) {
         return (

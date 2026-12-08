@@ -38,7 +38,7 @@ const BEKEND = new Set([
   "parseFloat", "isNaN", "isFinite", "encodeURIComponent", "decodeURIComponent", "encodeURI", "decodeURI", "escape", "unescape",
   // browser én Node
   "console", "fetch", "Headers", "Request", "Response", "FormData", "URL", "URLSearchParams", "Blob", "File",
-  "AbortController", "AbortSignal", "TextEncoder", "TextDecoder", "Event", "EventTarget", "CustomEvent", "MessageChannel",
+  "AbortController", "AbortSignal", "TextEncoder", "TextDecoder", "ReadableStream", "Event", "EventTarget", "CustomEvent", "MessageChannel",
   "BroadcastChannel", "DOMException", "crypto", "performance", "structuredClone", "queueMicrotask", "setTimeout",
   "clearTimeout", "setInterval", "clearInterval", "setImmediate", "clearImmediate", "atob", "btoa", "WebSocket",
   "EventSource", "CloseEvent", "navigator",
