@@ -4,6 +4,7 @@ import { subjectsForQuery } from "./subjectSynonyms.js";
 import AITutor from "./AITutor.jsx";
 import { actieveBuddyPersona } from "../zoo/buddies.js";
 import { track } from "../../utils.js";
+import MaakLesKnop from "../scan/MaakLesKnop.jsx";
 
 // Leerpad-zoeker / "bot" — Mark idee 2026-05-09.
 // Olivia (10jr+) typt iets in zoals "rood staan" of "BTW berekenen", en de
@@ -253,6 +254,9 @@ export default function LeerpadBot({ paths, onPickPath, subject = null, levelFil
           ))}
         </div>
       )}
+
+      {/* 🧭 Leer wat je wilt (10 dec 2026): staat het er niet bij, dan maken we er een les over. Alleen basisschool. */}
+      {levelFilter !== "vo" && <MaakLesKnop zoek={query} plek="leren-zoeker" leeg={results.length === 0 && snel.length === 0} />}
 
       {hasSearched && query.trim().length >= 4 && results.length === 0 && snel.length === 0 && (
         <div style={{

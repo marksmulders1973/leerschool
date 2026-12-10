@@ -13,6 +13,7 @@ import { useCanUseFeature } from "../../subscription/useSubscription.js";
 import ProefweekKnop from "../../subscription/ProefweekKnop.jsx";
 import ScanIcoon from "./ScanIcoon.jsx";
 import { lesZichtbaar } from "./scanVlag.js";
+import { leesMeegegevenOnderwerp, wisMeegegevenOnderwerp } from "./MaakLesKnop.jsx";
 
 // 🧭 Leer wat je wilt (Mark 8 dec 2026): een onderwerp typen. De server zoekt eerst een bestaande les
 // (eigen of al eens gemaakt) en maakt er anders één (api/maak-les.js). Eerst achter een proefvlag.
@@ -108,7 +109,10 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
   const cameraRef = useRef(null);
   const kiesRef = useRef(null);
   const lesAan = lesZichtbaar();
-  const [onderwerp, setOnderwerp] = useState("");
+  // Kwam het kind via een zoekbalk ("Maak een les over …")? Dan staat het onderwerp al ingevuld
+  // en staat het typveld bovenaan, vóór de foto-knoppen.
+  const [vanZoek] = useState(() => (lesAan ? leesMeegegevenOnderwerp() : ""));
+  const [onderwerp, setOnderwerp] = useState(vanZoek);
   const [band, setBand] = useState(leesBand);
   const [lesUitkomst, setLesUitkomst] = useState(null); // { soort, les, onderdeel, titel, lesTitel, nieuw } of { soort: "niet" | "rekenen" | "niet-gelukt" }
   const [bezigMet, setBezigMet] = useState("blad"); // blad | les
@@ -116,7 +120,9 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
   const kiesBand = (b) => { setBand(b); try { localStorage.setItem(BAND, b); } catch { /* */ } };
 
   useEffect(() => {
-    try { track("scan_open"); } catch { /* */ }
+    try { track("scan_open", vanZoek ? { via: "zoekbalk" } : undefined); } catch { /* */ }
+    wisMeegegevenOnderwerp(); // één keer gebruiken: bij terugkomen uit een les staat het veld er niet opnieuw mee vol
+    if (vanZoek) return; // nieuw onderwerp uit de zoekbalk gaat vóór een eerdere scan of les
     // Terug uit een les? Dan staat de lijst met doelen er nog, zodat het kind het volgende doel kan kiezen.
     try {
       const vorige = JSON.parse(sessionStorage.getItem(BEWAAR) || "null");
@@ -247,13 +253,45 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
   const rustig = { ...groot, minHeight: 52, fontSize: 16, fontWeight: 700, background: "transparent", border: "2px solid rgba(255,255,255,.35)", boxShadow: "none" };
   const klein = { fontSize: 14, color: "var(--color-text-muted, #9AA8C0)", lineHeight: 1.5, textAlign: "center", margin: 0 };
 
+  // Het typveld staat er ook als de gratis scans op zijn: een les die al bestaat blijft voor iedereen vrij.
+  // Kwam het kind uit een zoekbalk, dan staat het bovenaan (zonder streep erboven); anders onder de foto-knoppen.
+  const typveld = stand === "start" && lesAan && (
+            <form
+              onSubmit={(e) => { e.preventDefault(); zoekLes(onderwerp, band, vanZoek ? "zoekbalk" : "typen"); }}
+              style={{ display: "flex", flexDirection: "column", gap: 12, ...(vanZoek ? {} : { marginTop: 10, paddingTop: 18, borderTop: "1px solid rgba(255,255,255,.15)" }) }}
+            >
+              <h2 style={{ fontSize: 20, fontWeight: 900, margin: 0, color: "#fff", textAlign: "center" }}>{vanZoek ? "Wat wil je leren?" : "Of typ wat je wilt leren"}</h2>
+              <label htmlFor="lk-les-onderwerp" style={{ ...klein, fontSize: 15 }}>Bijvoorbeeld: vulkanen, de Romeinen of hoe een regenboog werkt</label>
+              <input
+                id="lk-les-onderwerp" type="text" value={onderwerp} maxLength={80} autoComplete="off" enterKeyHint="search"
+                onChange={(e) => setOnderwerp(e.target.value)} placeholder="Typ hier een onderwerp"
+                style={{ width: "100%", boxSizing: "border-box", minHeight: 52, borderRadius: 14, border: "2px solid rgba(255,255,255,.35)", background: "rgba(0,0,0,.25)", color: "#fff", fontSize: 17, padding: "10px 14px", fontFamily: "system-ui" }}
+              />
+              <div role="group" aria-label="In welke groep zit je?" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                <span style={{ ...klein, fontSize: 15, color: "var(--color-text, #E6EBF5)", fontWeight: 700 }}>In welke groep zit je?</span>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+                  {BANDEN.map(([id, naam]) => (
+                    <button key={id} type="button" aria-pressed={band === id} onClick={() => kiesBand(id)}
+                      style={{ minHeight: 44, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "system-ui", fontWeight: 700, fontSize: 15, color: "#fff", background: band === id ? "#15803d" : "transparent", border: `2px solid ${band === id ? "#22c55e" : "rgba(255,255,255,.35)"}` }}>
+                      {naam}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button type="submit" disabled={onderwerp.trim().length < 2 || !band} style={{ ...groot, opacity: onderwerp.trim().length < 2 || !band ? 0.5 : 1 }}>Zoek een les</button>
+              <p style={klein}>Is er nog geen les? Dan maken we er één voor je. Typ geen namen van mensen die je kent.</p>
+            </form>
+          );
+
   return (
     <div style={pagina}>
       <div style={kolom}>
         <div style={{ textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
           <ScanIcoon size={44} kleur="#69f0ae" />
-          <h1 style={{ fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 900, margin: 0, color: "#fff" }}>Scan je huiswerk</h1>
+          <h1 style={{ fontSize: "clamp(24px, 6vw, 32px)", fontWeight: 900, margin: 0, color: "#fff" }}>{vanZoek ? "Leer wat je wilt" : "Scan je huiswerk"}</h1>
         </div>
+
+        {vanZoek && typveld}
 
         {stand === "start" && proefOp && (
           <div role="region" aria-label="Scan je huiswerk hoort bij het Familie-pakket" style={{ background: "linear-gradient(135deg, #1e2a45, #1a2540)", border: "1px solid rgba(255, 213, 79, 0.4)", borderRadius: 16, padding: "20px 18px", display: "flex", flexDirection: "column", gap: 12, textAlign: "center", alignItems: "center" }}>
@@ -279,12 +317,17 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
           </div>
         )}
 
+        {vanZoek && stand === "start" && !proefOp && (
+          <h2 style={{ fontSize: 20, fontWeight: 900, margin: "10px 0 0", paddingTop: 18, borderTop: "1px solid rgba(255,255,255,.15)", color: "#fff", textAlign: "center" }}>Of scan een blad van school</h2>
+        )}
         {stand === "start" && !proefOp && (
           <>
-            <p style={{ ...klein, fontSize: 17, color: "var(--color-text, #E6EBF5)" }}>
-              Snap je een blad van school niet? Maak er een foto van. Dan leggen we het uit en overhoren we je.
-            </p>
-            <button type="button" style={groot} onClick={() => cameraRef.current?.click()}>
+            {!vanZoek && (
+              <p style={{ ...klein, fontSize: 17, color: "var(--color-text, #E6EBF5)" }}>
+                Snap je een blad van school niet? Maak er een foto van. Dan leggen we het uit en overhoren we je.
+              </p>
+            )}
+            <button type="button" style={vanZoek ? rustig : groot} onClick={() => cameraRef.current?.click()}>
               <ScanIcoon size={26} kleur="#fff" /> Maak een foto
             </button>
             <button type="button" style={rustig} onClick={() => kiesRef.current?.click()}>Kies een foto die je al hebt</button>
@@ -301,34 +344,7 @@ export default function ScanHuiswerk({ onOpenLes, onTerug, authUser = null, kind
           </>
         )}
 
-          {/* Het typveld staat er ook als de gratis scans op zijn: een les die al bestaat blijft voor iedereen vrij. */}
-        {stand === "start" && lesAan && (
-            <form
-              onSubmit={(e) => { e.preventDefault(); zoekLes(onderwerp, band, "typen"); }}
-              style={{ marginTop: 10, paddingTop: 18, borderTop: "1px solid rgba(255,255,255,.15)", display: "flex", flexDirection: "column", gap: 12 }}
-            >
-              <h2 style={{ fontSize: 20, fontWeight: 900, margin: 0, color: "#fff", textAlign: "center" }}>Of typ wat je wilt leren</h2>
-              <label htmlFor="lk-les-onderwerp" style={{ ...klein, fontSize: 15 }}>Bijvoorbeeld: vulkanen, de Romeinen of hoe een regenboog werkt</label>
-              <input
-                id="lk-les-onderwerp" type="text" value={onderwerp} maxLength={80} autoComplete="off" enterKeyHint="search"
-                onChange={(e) => setOnderwerp(e.target.value)} placeholder="Typ hier een onderwerp"
-                style={{ width: "100%", boxSizing: "border-box", minHeight: 52, borderRadius: 14, border: "2px solid rgba(255,255,255,.35)", background: "rgba(0,0,0,.25)", color: "#fff", fontSize: 17, padding: "10px 14px", fontFamily: "system-ui" }}
-              />
-              <div role="group" aria-label="In welke groep zit je?" style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                <span style={{ ...klein, fontSize: 15, color: "var(--color-text, #E6EBF5)", fontWeight: 700 }}>In welke groep zit je?</span>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
-                  {BANDEN.map(([id, naam]) => (
-                    <button key={id} type="button" aria-pressed={band === id} onClick={() => kiesBand(id)}
-                      style={{ minHeight: 44, padding: "8px 14px", borderRadius: 999, cursor: "pointer", fontFamily: "system-ui", fontWeight: 700, fontSize: 15, color: "#fff", background: band === id ? "#15803d" : "transparent", border: `2px solid ${band === id ? "#22c55e" : "rgba(255,255,255,.35)"}` }}>
-                      {naam}
-                    </button>
-                  ))}
-                </div>
-              </div>
-              <button type="submit" disabled={onderwerp.trim().length < 2 || !band} style={{ ...groot, opacity: onderwerp.trim().length < 2 || !band ? 0.5 : 1 }}>Zoek een les</button>
-              <p style={klein}>Is er nog geen les? Dan maken we er één voor je. Typ geen namen van mensen die je kent.</p>
-            </form>
-          )}
+        {!vanZoek && typveld}
 
         {stand === "bezig" && (
           <div role="status" aria-live="polite" style={{ textAlign: "center", padding: "32px 0", display: "flex", flexDirection: "column", gap: 12, alignItems: "center" }}>

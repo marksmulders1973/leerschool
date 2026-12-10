@@ -7,6 +7,7 @@ import { CURRICULA, curriculumTotalSteps } from "../../curricula";
 import { SUBJECTS as SUBJECT_LABELS } from "../../shared/subjects.js";
 import { TEXTBOOKS } from "../../data/textbooks.js";
 import LeerpadBot from "./LeerpadBot.jsx";
+import MaakLesKnop from "../scan/MaakLesKnop.jsx";
 import { subjectsForQuery } from "./subjectSynonyms.js";
 import LijstjeSter from "../../shared/ui/LijstjeSter.jsx";
 import { zetKlaar, haalWeg, haalKlaargezetVoorLink } from "../../shared/ouderKlaargezet.js";
@@ -1024,6 +1025,10 @@ export default function LearnPathsHub({ userName, authUser, userLevel = null, us
                     );
                   })}
               </div>
+            )}
+            {/* 🧭 Leer wat je wilt (10 dec 2026): onder de resultaten, of meteen als er niets gevonden is. Niet bij klaarzetten, alleen basisschool. */}
+            {hasSearch && effectivePo && !klaarzetVoor && (
+              <MaakLesKnop zoek={entrySearch} plek="vakken-zoekbalk" leeg={filteredPaths.length === 0 && matchingBooks.length === 0} />
             )}
             {matchingBooks.length > 0 && (
               <div style={{ marginTop: filteredPaths.length ? 24 : 6 }}>

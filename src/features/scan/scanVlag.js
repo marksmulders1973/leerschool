@@ -26,12 +26,13 @@ export function scanZichtbaar() {
 }
 
 // 🧭 Leer wat je wilt (Mark 8 dec 2026): een onderwerp typen → bestaande les of een nieuw gemaakte les.
-// Eerst als proef, alleen op apparaten waar hij is aangezet:
+// Begon 8 dec als proef op apparaten waar hij was aangezet; staat sinds 10 dec 2026 voor iedereen aan
+// (Mark: "doe 1 en 2": voor iedereen én vindbaar via de zoekbalken, zie MaakLesKnop.jsx).
+// De schakelaar blijft: LES_VOOR_IEDEREEN op false zet hem in één regel terug naar "alleen met de link".
 //   aanzetten:  leerkwartier.app/scan-huiswerk?les=1
 //   uitzetten:  leerkwartier.app/?les=0
-// Voor iedereen aanzetten = LES_VOOR_IEDEREEN op true (en dan ook de privacytekst bijwerken).
 const LES_SLEUTEL = "lk_les_aan";
-const LES_VOOR_IEDEREEN = false;
+const LES_VOOR_IEDEREEN = true;
 (function leesLesUrl() {
   if (typeof window === "undefined") return;
   try {

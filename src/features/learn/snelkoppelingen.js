@@ -7,6 +7,9 @@
 // bewust niet in.
 
 export const SNELKOPPELINGEN = [
+  // 10 dec 2026: Scan je huiswerk en "typ wat je wilt leren" stonden nog niet in de zoekbalk.
+  { id: "scan-huiswerk", emoji: "📷", label: "Scan je huiswerk of typ wat je wilt leren", uitleg: "Foto van een blad van school, of typ zelf een onderwerp: je krijgt de les erbij.", pad: "/scan-huiswerk",
+    woorden: ["scan", "scannen", "scan je huiswerk", "foto", "foto maken", "huiswerk", "blad van school", "werkblad scannen", "eigen les", "les maken", "maak een les", "leer wat je wilt", "wat wil je leren", "onderwerp", "spreekbeurt", "werkstuk"] },
   { id: "dictee", emoji: "✍️", label: "Dictee met Charley", uitleg: "Charley zegt een zin, jij schrijft het woord. Spelling oefenen met je oren.", pad: "/dictee",
     woorden: ["dictee", "dictees", "dictée", "diktee", "dikte", "charley", "luisteren en schrijven", "woorden schrijven", "spellingdictee", "woordjes"] },
   { id: "werkwoorden", emoji: "🔤", label: "Werkwoordspellingtest", uitleg: "Zoals op school: zin met een gat, jij typt de goede werkwoordsvorm (t.t., v.t., voltooid deelwoord).", pad: "/werkwoorden",
