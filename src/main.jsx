@@ -9,6 +9,10 @@ import { Analytics } from "@vercel/analytics/react";
 import { BOUW_STEMPEL } from "./versie.js";
 import { vangBron } from "./features/tracking/bron.js";
 import "./shared/tokens.css";
+import { zetDomVangnet } from "./app/domVangnet.js";
+
+// Vertaalfunctie van de browser of een extensie verbouwt de pagina: scherm blijft overeind (15 dec 2026).
+zetDomVangnet();
 
 // PWA chunk-load-error vangen voordat React 'm ziet. Bij async dynamic
 // imports (React.lazy in Suspense, route-chunks) komt de fout vaak via

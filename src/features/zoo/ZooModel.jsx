@@ -4,7 +4,8 @@
 // zijn verblijf: het loopt naar een willekeurig punt (Walk), rust dan even
 // (Idle/Eten), en herhaalt — zo komt het park tot leven. useGLTF cachet het
 // model: elk bestand wordt maar één keer geladen, ook al staan er tien vossen.
-import { useEffect, useMemo, useRef } from "react";
+import { Component, startTransition, useEffect, useMemo, useRef } from "react";
+import { track } from "../../utils.js";
 import { useFrame } from "@react-three/fiber";
 import { useGLTF, useAnimations } from "@react-three/drei";
 import { Box3, Vector3, SRGBColorSpace, Color } from "three";
@@ -28,7 +29,61 @@ function kies(names, ...voorkeur) {
   return null;
 }
 
-export default function ZooModel({ assetId, position = [0, 0, 0], rotation = 0, wander = 0 }) {
+// 🛟 Eén model dat niet laadt mag het park niet omgooien (15 dec 2026). Aanleiding: een gele bloem
+// (4 kB) kwam op wankel internet niet binnen ("Could not load …flower_yellowA.glb: Failed to fetch")
+// en het hele park ging naar "Het park wil even niet laden". Nu: het ene model blijft even weg, na
+// 4 seconden één nieuwe poging (useGLTF onthoudt anders de mislukte poging), en lukt dat ook niet
+// dan staat er op die plek niets. Meetpunt: `model_hersteld` (bestand), één keer per bestand per
+// sessie; bewust geen `app_fout`, want er valt geen scherm om.
+const gemeldeModellen = new Set();
+function meldModel(url, error) {
+  if (!url || gemeldeModellen.has(url)) return;
+  gemeldeModellen.add(url);
+  try {
+    const r = track("model_hersteld", { bestand: String(url).split("/").pop().slice(0, 40), fout: String(error?.message || "").replace(/https?:\/\/\S+/g, "(url)").slice(-40) });
+    if (r && typeof r.catch === "function") r.catch(() => {});
+  } catch { /* meten mag nooit zelf iets stukmaken */ }
+}
+
+class ModelVangnet extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { fout: false, poging: 0 };
+  }
+
+  static getDerivedStateFromError() {
+    return { fout: true };
+  }
+
+  componentDidCatch(error) {
+    meldModel(this.props.url, error);
+    if (this.state.poging >= 1) return;
+    this.timer = setTimeout(() => {
+      try { useGLTF.clear(this.props.url); } catch { /* opnieuw proberen is extra, geen vereiste */ }
+      // als overgang: het park blijft zichtbaar terwijl het ene model opnieuw wordt opgehaald
+      startTransition(() => this.setState((s) => ({ fout: false, poging: s.poging + 1 })));
+    }, 4000);
+  }
+
+  componentWillUnmount() {
+    clearTimeout(this.timer);
+  }
+
+  render() {
+    return this.state.fout ? null : this.props.children;
+  }
+}
+
+export default function ZooModel(props) {
+  const url = getAsset(props.assetId)?.url;
+  return (
+    <ModelVangnet url={url}>
+      <ZooModelBinnen {...props} />
+    </ModelVangnet>
+  );
+}
+
+function ZooModelBinnen({ assetId, position = [0, 0, 0], rotation = 0, wander = 0 }) {
   const asset = getAsset(assetId);
   const { scene, animations } = useGLTF(asset.url);
   const cloned = useMemo(() => SkeletonUtils.clone(scene), [scene]);
