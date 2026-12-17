@@ -905,6 +905,33 @@ export const SOCIAL_VRAGEN = {
       },
     },
   },
+
+  // ── Kerstpost (2026-12-17) — tussenruimtes tellen ("paaltjes en hekjes"-valkuil).
+  "kerstlampjes1": {
+    vak: "rekenen",
+    leerpadLink: { id: "maten-eenheden", title: "Maten en eenheden (groep 7-8)" },
+    vraag: "Om de kerstboom hangt een snoer van **12 meter**. **Om de 40 cm** zit een lampje, ook **helemaal aan het begin** en **helemaal aan het eind**. **Hoeveel lampjes** zitten er aan het snoer?",
+    options: ["31", "30", "29", "48"],
+    answer: 0,
+    wrongHints: [
+      null,
+      "Dat is het aantal stukjes van 40 cm. Tel nu de lampjes: zit er aan allebei de uiteinden één?",
+      "Kijk nog eens naar het begin en het eind van het snoer: komt daar een lampje bij of gaat er één af?",
+      "Reken 12 meter eerst om naar centimeters. Hoe vaak past 40 cm daarin?",
+    ],
+    uitlegPad: {
+      stappen: [
+        { titel: "Alles in centimeters", tekst: "12 meter = **1.200 cm**. Nu staan het snoer en de afstand in dezelfde maat." },
+        { titel: "Hoeveel stukjes van 40 cm?", tekst: "1.200 ÷ 40 = **30 stukjes** snoer tussen de lampjes." },
+        { titel: "Lampjes zijn er één meer", tekst: "Elk stukje heeft een lampje aan het eind, en helemaal vooraan zit er ook één. Dus 30 + 1 = **31 lampjes**." },
+      ],
+      niveaus: {
+        basis: "12 m = 1.200 cm. 1.200 ÷ 40 = 30 stukjes. Omdat er aan het begin én aan het eind een lampje zit, zijn er 30 + 1 = 31 lampjes.",
+        simpeler: "Denk aan je hand: 5 vingers, maar maar 4 ruimtes ertussen. Bij het snoer is het net zo: 30 ruimtes van 40 cm, dus één lampje meer dan ruimtes: 31.",
+        nogSimpeler: "Teken een kort snoer van 80 cm: lampje bij 0, bij 40 en bij 80. Dat zijn 2 stukjes en 3 lampjes. Altijd één lampje meer. Bij 30 stukjes dus 31.",
+      },
+    },
+  },
 };
 
 // Pak een vraag op id; null als 'ie niet bestaat.
@@ -922,10 +949,19 @@ export function getSocialVraag(id) {
 // Deterministische "vraag van de dag"-id: iedereen ziet op dezelfde dag dezelfde
 // vraag, die per dag door de pool rouleert. Gebruikt door VraagVanDeDag (in-app)
 // én de /vandaag-funnel-URL (deelbaar op social).
+// Vaste dagvraag op een bepaalde datum (bv. bij een post op social): die dag ziet
+// iedereen deze vraag in plaats van de roulerende. Sleutel = lokale datum JJJJ-MM-DD.
+const VASTE_DAGVRAGEN = {
+  "2026-12-17": "kerstlampjes1", "2026-12-18": "kerstlampjes1", "2026-12-19": "kerstlampjes1",
+  "2026-12-24": "kerstlampjes1", "2026-12-25": "kerstlampjes1", "2026-12-26": "kerstlampjes1",
+};
+
 export function vraagVanVandaagId() {
   const ids = Object.keys(SOCIAL_VRAGEN).filter((k) => SOCIAL_VRAGEN[k].vak !== "verkeer"); // VERKEER_OFFLINE
   if (!ids.length) return null;
   const d = new Date();
+  const vast = VASTE_DAGVRAGEN[`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`];
+  if (vast && ids.includes(vast)) return vast;
   const dagNr = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
   return ids[((dagNr % ids.length) + ids.length) % ids.length];
 }
