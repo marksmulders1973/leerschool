@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wie steelt de koekjes? Gratis logische puzzel | Leerkwartier</title>
+<meta name="description" content="Zet iedereen op de juiste plek en ontmasker de koekjesdief. Gratis puzzel voor het hele gezin, zonder account.">
+<link rel="canonical" href="https://leerkwartier.app/koekjes.html">
+<link rel="icon" href="/favicon.ico">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Leerkwartier">
+<meta property="og:locale" content="nl_NL">
+<meta property="og:title" content="Wie steelt de koekjes?">
+<meta property="og:description" content="Zet iedereen op de juiste plek en ontmasker de koekjesdief. Gratis puzzel voor het hele gezin, zonder account.">
+<meta property="og:url" content="https://leerkwartier.app/koekjes.html">
+<meta property="og:image" content="https://leerkwartier.app/social/koekjes.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Zes getekende verdachten en een koekjestrommel: wie steelt de koekjes?">
+<meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Work+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7c928,#17130a);--ink:light-dark(#17130a,#fbe9b0);--card:light-dark(#fff6d6,#2a2314);--red:light-dark(#b3132b,#ff6b78);--line:light-dark(#17130a,#6d5c2c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Work Sans",system-ui,sans-serif;overflow-x:clip}
+main{max-width:560px;margin:auto;padding:12px 16px 40px}
+h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+button{font:600 15px/1.2 "Work Sans",system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.btn{min-height:44px;border:2px solid var(--line);background:var(--card);border-radius:8px;padding:6px 10px}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.45}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+<main>
+<!-- Leerkwartier: balk bovenaan. Vanuit de app (?van=app) gaat hij terug naar Spelletje en valt de reclame weg. -->
+<style>
+#lk{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;font-size:14px;text-decoration:none}
+#lk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.vanapp .ad{display:none}
+</style>
+<a id="lk" href="/?utm_source=koekjes&amp;utm_medium=spel">leerkwartier.app: een kwartier per dag leren</a>
+<script>if(/[?&]van=app/.test(location.search)){document.documentElement.classList.add('vanapp');var lk=document.getElementById('lk');lk.href='/spelletje';lk.textContent='← Terug naar Leerkwartier'}</script>
+<style>
+header{display:flex;justify-content:space-between;align-items:end;gap:10px}
+h1{flex:none;font-size:clamp(22px,6.4vw,38px)}
+#info{text-align:right;font-size:14px;line-height:1.25}#info b{display:block}
+#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+</style>
+<header><h1>Wie steelt<br>de koekjes?</h1><div id="info"></div></header>
+<div id="levels" role="group" aria-label="Niveau"></div>
+
+<style>
+#wrap{position:relative;aspect-ratio:1;border:4px solid #17130a;border-radius:6px;overflow:hidden;background:#fff;color:#17130a}
+#board{display:grid;position:absolute;inset:0}
+#walls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.cell{position:relative;border:0;padding:0;border-radius:0;box-shadow:inset 0 0 0 .5px #17130a55;overflow:hidden}
+.cell:focus-visible{outline-offset:-4px}
+.cell>svg{position:absolute;inset:0;width:100%;height:100%}
+.cell .who{inset:7%;width:86%;height:86%}
+.cell.dim::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#17130a4d 0 2px,#0000 2px 8px)}
+.cell.sel{box-shadow:inset 0 0 0 4px #b3132b}
+.cell.hint{animation:pop .5s}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.1)}}
+.notes{position:absolute;inset:auto 2px 2px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}
+.notes i{font:700 13px/15px "Work Sans",sans-serif;background:#17130a;color:#fff;border-radius:3px;width:14px}
+.notes i.on{background:#b3132b}
+</style>
+<div id="wrap"><div id="board"></div><svg id="walls" aria-hidden="true"></svg></div>
+
+<style>
+#people{display:grid;gap:4px;margin-top:10px}
+.p{border:2px solid #0000;border-radius:8px;background:none;padding:2px 0;font-size:13px}
+.p svg{display:block;width:min(100%,56px);margin:auto}
+.p.on{background:var(--card);border-color:var(--line)}
+.p.done svg{opacity:.4}.p.done span{text-decoration:line-through}
+#clue{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 8px;min-height:70px}
+#clue b{color:var(--red)}
+#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tools .btn{font-size:14px;padding:4px}
+#msg{min-height:24px;margin:8px 0;font-weight:600}
+</style>
+<div id="people"></div>
+<div id="clue"></div>
+<div id="tools">
+<button class="btn" id="note" aria-pressed="false">Notitie</button>
+<button class="btn" id="undo">Terug</button>
+<button class="btn" id="hint">Hint</button>
+<button class="btn" id="clear">Wissen</button>
+</div>
+<p id="msg" role="status"></p>
+
+<style>
+h2{font-size:22px;margin:18px 0 8px}
+#all{list-style:none;margin:0;padding:0}
+#all button{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:2px solid var(--line);padding:8px 0;font-weight:400;font-size:16px;line-height:1.35}
+#all .done{opacity:.55}
+details{border-top:2px solid var(--line);margin-top:8px;padding-top:8px}
+summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
+details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
+#skip{margin-top:18px;width:100%}
+</style>
+<h2>Alle aanwijzingen</h2>
+<ul id="all"></ul>
+<details id="rules" open><summary>Zo werkt het</summary><ul>
+<li>Zet iedereen en de koekjestrommel op de plattegrond. In elke rij en elke kolom staat er precies één.</li>
+<li>Op een stoel of kleed mag je iemand of de trommel zetten. Andere voorwerpen zijn bezet.</li>
+<li>“Naast” betekent direct links, rechts, boven of onder, in dezelfde ruimte.</li>
+<li>De dief is de enige die in dezelfde ruimte is als de koekjestrommel.</li>
+<li>Tik op een persoon of de trommel en daarna op een vakje. Nog eens tikken haalt die weer weg. Met Notitie zet je alleen een letter neer.</li>
+</ul></details>
+<button class="btn" id="skip">Andere zaak</button>
+<style>
+.ad{display:block;margin-top:18px;padding:14px;border-radius:10px;background:#0b5c2e;color:#fff;text-decoration:none;text-align:left;font-size:15px;line-height:1.4}
+.ad small{display:block;font-size:13px}.ad b{display:block;font-size:18px;margin:2px 0}.ad u{display:block;margin-top:6px;font-weight:700}
+.ad:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+<a class="ad" id="ad" href="https://leerkwartier.app/?utm_source=koekjes" target="_blank" rel="noopener"><small>Reclame, van de maker van deze puzzel</small><b>Leerkwartier</b>Een kwartier per dag oefenen voor school, vanaf groep 3 tot en met de middelbare school. De basis is gratis.<u>Bekijk leerkwartier.app</u></a>
+<!-- Leerkwartier: delen -->
+<style>
+#deel{margin-top:18px}#deel h2{margin-top:0}
+.deelrij{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.deelrij .btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:inherit;font-weight:600;font-size:15px}
+#wrap~#deel .fb,#end .deelrij .fb{background:#0b57d0;color:#fff;border-color:#17130a}
+#wrap~#deel .wa,#end .deelrij .wa{background:#0b5c2e;color:#fff;border-color:#17130a}
+#end .deelrij{margin-top:10px}
+.deelrij a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+</style>
+<section id="deel"><h2>Daag iemand uit</h2><div class="deelrij">
+<a class="btn fb" target="_blank" rel="noopener" href="https://www.facebook.com/sharer/sharer.php?u=https%3A%2F%2Fleerkwartier.app%2Fkoekjes.html">Deel op Facebook</a>
+<a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=Wie%20steelt%20de%20koekjes%3F%20Los%20jij%20het%20op%3F%20https%3A%2F%2Fleerkwartier.app%2Fkoekjes.html">Deel via WhatsApp</a>
+<button class="btn" type="button" data-kopie="1">Kopieer de link</button>
+</div></section>
+
+<style>
+#end{position:fixed;inset:0;background:#17130acc;display:grid;place-items:center;padding:16px;z-index:5}
+#end[hidden]{display:none}
+#end>div{background:#f7c928;color:#17130a;border:4px solid #17130a;border-radius:10px;padding:20px;width:100%;max-width:400px;text-align:center;max-height:100%;overflow:auto}
+#end h2{font-size:30px;margin:0 0 8px}
+#sus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#end .btn{background:#fff6d6;border-color:#17130a}
+#end svg{width:64px;display:block;margin:auto}#end .big svg{width:130px}
+#end .go{background:#17130a;color:#f7c928;width:100%;margin-top:10px}
+#end p{margin:6px 0 12px}
+</style>
+<div id="end" role="dialog" aria-modal="true" aria-labelledby="endh" hidden><div id="endbox"></div></div>
+</main>
+<script>
+/*CORE*/
+const PEOPLE=[
+ {n:'Anouk',p:'Zij',k:'#f1c7a5',h:'#8c2f1b',s:'long',c:'#1c7c7d'},
+ {n:'Bram',p:'Hij',k:'#e8b48c',h:'#3a2415',s:'beard',c:'#d9622b'},
+ {n:'Carla',p:'Zij',k:'#a86a42',h:'#17130a',s:'bun',c:'#c2356b'},
+ {n:'Dirk',p:'Hij',k:'#f3d2b8',h:'#b9b4aa',s:'cap',c:'#3f5fa8'},
+ {n:'Esra',p:'Zij',k:'#d79f74',h:'#4a2a6b',s:'bob',c:'#5c8f2f'},
+ {n:'Faas',p:'Hij',k:'#7a4a2c',h:'#17130a',s:'curls',c:'#e0a51b'}];
+const JAR={n:'Koekjes',f:'De koekjestrommel',s:'jar'};
+const T=[
+ {t:'Het ingesneeuwde chalet',r:[['Keuken','in de keuken'],['Serre','in de serre'],['Slaapkamer','in de slaapkamer'],['Skihok','in het skihok'],['Kelder','in de kelder'],['Salon','in de salon']],o:['stoel','kleed','kerstboom','haard','tafel']},
+ {t:'Camping De Kruimel',r:[['Kantine','in de kantine'],['Tentveld','op het tentveld'],['Strandje','op het strandje'],['Receptie','in de receptie'],['Speeltuin','in de speeltuin'],['Bosrand','aan de bosrand']],o:['stoel','kleed','plant','vuurkorf','tafel']},
+ {t:'Kruimels op de veerboot',r:[['Dek','op het dek'],['Kombuis','in de kombuis'],['Stuurhut','in de stuurhut'],['Ruim','in het ruim'],['Salon','in de salon'],['Hut','in de hut']],o:['stoel','kleed','ton','kist','tafel']},
+ {t:'Theetijd op het kasteel',r:[['Troonzaal','in de troonzaal'],['Toren','in de toren'],['Kelder','in de kelder'],['Bibliotheek','in de bibliotheek'],['Rozentuin','in de rozentuin'],['Eetzaal','in de eetzaal']],o:['stoel','kleed','boekenkast','haard','plant']}];
+const WALK={stoel:1,kleed:1};
+const LV=[{n:'Makkelijk',N:5,K:4,w:{room:5,on:4,beside:4,row:3,col:3,edge:1,above:1,left:1,same:1,alone:1}},
+ {n:'Gemiddeld',N:6,K:5,w:{room:3,on:3,beside:5,row:1,col:1,edge:1,above:2,left:2,above1:2,left1:2,same:2,alone:2,notroom:1}},
+ {n:'Moeilijk',N:7,K:6,w:{room:1,on:2,beside:4,edge:2,above:3,left:3,above1:3,left1:3,same:3,alone:3,notroom:2}}];
+function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function shuffle(a,R){for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function nb(c,N){const r=c/N|0,k=c%N,o=[];if(r)o.push(c-N);if(r<N-1)o.push(c+N);if(k)o.push(c-1);if(k<N-1)o.push(c+1);return o}
+// one = test on a single cell, two = test on own cell and another person's cell
+function test(q,z,a,b){const N=z.N,r=a/N|0,c=a%N,R=b/N|0,C=b%N;switch(q.t){
+ case'room':return z.room[a]===q.v;case'notroom':return z.room[a]!==q.v;case'on':return z.obj[a]===q.v;
+ case'beside':return nb(a,N).some(x=>z.room[x]===z.room[a]&&z.obj[x]===q.v);
+ case'row':return r===q.v;case'col':return c===q.v;case'edge':return(!r||!c||r===N-1||c===N-1)===q.v;
+ case'above':return q.d<0?r<R:r>R;case'left':return q.d<0?c<C:c>C;
+ case'above1':return r===R+q.d;case'left1':return c===C+q.d;
+ case'same':return z.room[a]===z.room[b];case'alone':return z.room[a]!==z.room[b]}}
+const UN={room:1,notroom:1,on:1,beside:1,row:1,col:1,edge:1};
+// Pure logic, no guessing. Returns candidate lists; solved when each has one cell.
+function solve(z,cl,fixed,watch){const N=z.N,V=N-1,D=[];
+ for(let i=0;i<N;i++){D[i]=[];for(let c=0;c<N*N;c++)if(!z.obj[c]||WALK[z.obj[c]])if(cl[i].every(q=>!UN[q.t]||test(q,z,c)))D[i].push(c);if(fixed&&fixed[i]!=null)D[i]=[fixed[i]]}
+ const pair=[];for(let i=0;i<N;i++)for(const q of cl[i]){if(q.t==='alone'){for(let j=0;j<N;j++)if(j!==i)pair.push([i,j,q])}else if(!UN[q.t])pair.push([i,q.o,q])}
+ let ch=true;const set=(i,f)=>{const n=D[i].filter(f);if(n.length<D[i].length){D[i]=n;ch=true}};
+ while(ch){ch=false;
+  for(let i=0;i<N;i++)for(let j=0;j<N;j++)if(i!==j&&D[j].length===1){const b=D[j][0];set(i,a=>(a/N|0)!==(b/N|0)&&a%N!==b%N)}
+  for(const f of[c=>c/N|0,c=>c%N])for(let l=0;l<N;l++){const w=[];for(let i=0;i<N;i++)if(D[i].some(c=>f(c)===l))w.push(i);if(w.length===1)set(w[0],c=>f(c)===l)}
+  for(const[i,j,q]of pair){const ok=(a,b)=>(a/N|0)!==(b/N|0)&&a%N!==b%N&&test(q,z,a,b);set(i,a=>D[j].some(b=>ok(a,b)));set(j,b=>D[i].some(a=>ok(a,b)))}
+  const sure={},may={};for(let i=0;i<V;i++){const s=new Set(D[i].map(c=>z.room[c]));if(s.size===1){const r=[...s][0];sure[r]=(sure[r]||0)+1}for(const r of s)may[r]=(may[r]||0)+1}
+  set(V,c=>may[z.room[c]]>0&&(sure[z.room[c]]||0)<2);
+  const vr=new Set(D[V].map(c=>z.room[c]));if(vr.size===1){const r=[...vr][0];if(sure[r]===1)for(let i=0;i<V;i++)if(D[i].some(c=>z.room[c]!==r))set(i,c=>z.room[c]!==r);if(may[r]===1)for(let i=0;i<V;i++)if(D[i].some(c=>z.room[c]===r))set(i,c=>z.room[c]===r)}
+  if(D.some(d=>!d.length))return D;
+  if(watch&&watch(D))return D}
+ return D}
+const solved=D=>D.every(d=>d.length===1);
+function make(lv,no){const L=LV[lv],N=L.N,V=N-1,R=rng(lv*1000003+no*7919+17);
+ for(let tries=0;tries<4000;tries++){
+  const theme=T[(no-1+lv)%4],z={N,theme,room:Array(N*N).fill(-1),obj:Array(N*N).fill('')};
+  const all=shuffle([...Array(N*N).keys()],R),size=Array(L.K).fill(1);for(let k=0;k<L.K;k++)z.room[all[k]]=k;
+  for(let left=N*N-L.K;left;){const ks=size.map((s,k)=>[s+R()*4,k]).sort((a,b)=>a[0]-b[0]);for(const[,k]of ks){const f=[];z.room.forEach((r,c)=>{if(r===k)for(const x of nb(c,N))if(z.room[x]<0)f.push(x)});if(f.length){z.room[f[R()*f.length|0]]=k;size[k]++;left--;break}}}
+  if(Math.min(...size)<4)continue;
+  z.names=shuffle(theme.r.slice(),R).slice(0,L.K);
+  const cs=shuffle([...Array(N).keys()],R),cells=shuffle(cs.map((c,r)=>r*N+c),R),V0=cells[V];
+  const mates=cells.slice(0,V).filter(c=>z.room[c]===z.room[V0]);if(mates.length!==1)continue;
+  let n=Math.round(N*N*.36);for(const c of shuffle([...Array(N*N).keys()],R)){if(!n)break;const ob=theme.o[R()*5|0];if(cells.includes(c)&&!WALK[ob])continue;z.obj[c]=ob;n--}
+  z.sol=cells;z.killer=cells.indexOf(mates[0]);
+  const pool=[];
+  for(let i=0;i<V;i++){const a=cells[i],add=(t,x)=>{const q={i,t,...x};if(L.w[t]&&(t==='alone'?cells.every((b,j)=>j===i||test(q,z,a,b)):test(q,z,a,cells[q.o])))pool.push([Math.pow(R(),1/L.w[t]),q])};
+   for(let k=0;k<L.K;k++){add('room',{v:k});if(R()<.4)add('notroom',{v:k})}
+   for(const o of theme.o){if(WALK[o])add('on',{v:o});add('beside',{v:o})}
+   for(let k=0;k<N;k++){add('row',{v:k});add('col',{v:k})}add('edge',{v:true});add('edge',{v:false});add('alone',{});
+   for(let o=0;o<N;o++)if(o!==i){for(const d of[-1,1])for(const t of['above','left','above1','left1'])add(t,{o,d});if(o!==V)add('same',{o})}}
+  pool.sort((a,b)=>b[0]-a[0]);
+  const cl=Array.from({length:N},()=>[]);for(const[,q]of pool)if(!cl[q.i].length)cl[q.i].push(q);
+  if(cl.slice(0,V).some(x=>!x.length))continue;
+  let D=solve(z,cl),g=0;
+  while(!solved(D)&&g++<V){const s=D.reduce((a,d)=>a+d.length,0);let hit=0;
+   for(const[,q]of pool)if(cl[q.i].length<2&&!cl[q.i].some(x=>x.t===q.t)){cl[q.i].push(q);const E=solve(z,cl);if(E.reduce((a,d)=>a+d.length,0)<s){D=E;hit=1;break}cl[q.i].pop()}
+   if(!hit)break}
+  if(!solved(D))continue;
+  for(let i=0;i<V;i++)for(let k=cl[i].length-1;k>=0&&cl[i].length>1;k--){const q=cl[i].splice(k,1)[0];if(!solved(solve(z,cl)))cl[i].splice(k,0,q)}
+  z.cl=cl;return z}
+ throw Error('geen zaak')}
+const who=(z,i)=>i===z.N-1?JAR:PEOPLE[i];
+function say(z,i){if(i===z.N-1)return'Hier zaten de koekjes in. Alleen de dief was in dezelfde ruimte.';
+ const P=who(z,i).p,ord=['eerste','tweede','derde','vierde','vijfde','zesde','zevende'];
+ return z.cl[i].map(q=>{const o=q.o==null?'':q.o===z.N-1?'de koekjestrommel':who(z,q.o).n;switch(q.t){
+ case'room':return`${P} was ${z.names[q.v][1]}.`;case'notroom':return`${P} was niet ${z.names[q.v][1]}.`;
+ case'on':return q.v==='stoel'?`${P} zat op een stoel.`:`${P} stond op een kleed.`;
+ case'beside':return`${P} was naast een ${q.v}.`;
+ case'row':return`${P} was in de ${ord[q.v]} rij van boven.`;case'col':return`${P} was in de ${ord[q.v]} kolom van links.`;
+ case'edge':return q.v?`${P} was langs de buitenrand van de plattegrond.`:`${P} was niet langs de buitenrand van de plattegrond.`;
+ case'above':return`${P} was in een ${q.d<0?'hogere':'lagere'} rij dan ${o}.`;case'left':return`${P} was in een kolom verder naar ${q.d<0?'links':'rechts'} dan ${o}.`;
+ case'above1':return`${P} was precies één rij ${q.d<0?'boven':'onder'} ${o}.`;case'left1':return`${P} was precies één kolom ${q.d<0?'links':'rechts'} van ${o}.`;
+ case'same':return`${P} was in dezelfde ruimte als ${o}.`;case'alone':return`${P} was helemaal alleen in een ruimte, ook zonder de koekjestrommel.`}}).join(' ')}
+/*END*/
+{
+const $=i=>document.getElementById(i),COL=['#f4a58a','#9ed3c4','#f6dd8c','#c5b3e6','#a9c6ee','#e9b6cf'];
+const OBJ={
+stoel:'<path d="M22 80h56v10H22z" fill="#17130a33"/><path d="M26 22q24-14 48 0v34H26z" fill="#a83232"/><path d="M34 26q16-8 32 0v26H34z" fill="#c94b45"/><path d="M16 46q12-6 14 6v10h40V52q2-12 14-6v36H16z" fill="#8a2323"/><path d="M30 60h40v12H30z" fill="#d9625a"/>',
+kleed:'<path d="M10 24h80v54H10z" fill="#7b2d5e"/><path d="M17 31h66v40H17z" fill="none" stroke="#f3d9a4" stroke-width="3"/><path d="M50 36l18 15-18 15-18-15z" fill="#f3d9a4"/><path d="M50 43l9 8-9 8-9-8z" fill="#7b2d5e"/><path d="M10 24v54M90 24v54" stroke="#f3d9a4" stroke-width="5" stroke-dasharray="3 3"/>',
+tafel:'<ellipse cx="52" cy="86" rx="34" ry="6" fill="#17130a33"/><path d="M45 50h10v34H45zM32 82h36v6H32z" fill="#5a3518"/><ellipse cx="50" cy="48" rx="40" ry="17" fill="#6f431f"/><ellipse cx="50" cy="44" rx="40" ry="17" fill="#a96a35"/><ellipse cx="42" cy="42" rx="13" ry="5.500" fill="#fff"/><path d="M61 24h13l-2 18q-4 2-9 0z" fill="#fff"/><path d="M61 24h13l-.5 5h-12z" fill="#bcd9ee"/><ellipse cx="42" cy="40" rx="7" ry="3" fill="#b8702c"/>',
+plant:'<ellipse cx="50" cy="90" rx="24" ry="5" fill="#17130a33"/><path d="M50 66Q12 60 14 28q30 4 36 38Q48 26 60 8q20 24-10 58 6-30 38-30-2 28-38 30" fill="#2f7a45"/><path d="M50 66Q34 40 20 34M50 66Q56 36 60 18M50 66q14-18 30-24" stroke="#87c077" stroke-width="2.500" fill="none"/><path d="M32 62h36l-5 28H37z" fill="#c25a2c"/><path d="M29 60h42v8H29z" fill="#dd7a45"/>',
+kerstboom:'<ellipse cx="50" cy="92" rx="26" ry="4" fill="#17130a33"/><path d="M44 78h12v14H44z" fill="#6b3d1c"/><path d="M50 12l20 26H60l20 22H66l20 22H14l20-22H20l20-22H30z" fill="#23693f"/><path d="M50 12l20 26H60l20 22H66l20 22H50z" fill="#18502f"/><path d="M50 3l3 7 7 .5-5.500 5 2 7-6.500-4-6.500 4 2-7-5.500-5 7-.5z" fill="#ffd23c"/><g fill="#e0343f"><circle cx="42" cy="42" r="4.500"/><circle cx="62" cy="54" r="4.500"/><circle cx="34" cy="72" r="4.500"/></g><g fill="#ffd23c"><circle cx="54" cy="72" r="4"/><circle cx="40" cy="57" r="4"/><circle cx="72" cy="74" r="4"/></g>',
+haard:'<path d="M12 18h76v72H12z" fill="#8f8478"/><path d="M8 12h84v11H8z" fill="#5d5349"/><path d="M12 38h18M70 38h18M12 58h14M74 58h14M12 76h14M74 76h14" stroke="#6c6257" stroke-width="3"/><path d="M26 90V54q24-28 48 0v36z" fill="#241a14"/><path d="M36 86q-6-16 8-26 0 8 5 9 4-10 0-17 20 10 15 34z" fill="#f0641e"/><path d="M43 86q-2-9 7-15 9 6 7 15z" fill="#ffd23c"/>',
+vuurkorf:'<ellipse cx="50" cy="90" rx="28" ry="5" fill="#17130a33"/><path d="M26 58q-6-20 12-36 0 12 6 14 8-14 2-28 32 18 26 50z" fill="#f0641e"/><path d="M38 58q-2-14 12-22 12 8 10 22z" fill="#ffd23c"/><path d="M18 54h64l-9 26H27z" fill="#33302c"/><path d="M32 58l4 18M50 58v18M68 58l-4 18" stroke="#f0641e" stroke-width="4"/><path d="M30 80l-6 10M70 80l6 10" stroke="#33302c" stroke-width="5"/>',
+ton:'<ellipse cx="52" cy="90" rx="30" ry="5" fill="#17130a33"/><path d="M26 18q-12 34 0 70h48q12-36 0-70z" fill="#9c5f2c"/><path d="M58 18h16q12 34 0 70H58q8-36 0-70z" fill="#7a4720"/><ellipse cx="50" cy="18" rx="24" ry="7" fill="#c98a4c"/><path d="M22 36q28 8 56 0M21 68q29 8 58 0" stroke="#3b3a3a" stroke-width="6" fill="none"/>',
+kist:'<path d="M14 84h76v7H14z" fill="#17130a33"/><path d="M12 28h76v58H12z" fill="#b97b3d"/><path d="M12 28h76v10H12zM12 76h76v10H12zM12 28h10v58H12zM78 28h10v58H78z" fill="#8a5626"/><path d="M22 70L72 38h6v6L28 76h-6z" fill="#8a5626"/>',
+boekenkast:'<path d="M12 8h76v84H12z" fill="#5a3518"/><path d="M19 15h62v20H19zM19 41h62v20H19zM19 67h62v19H19z" fill="#2c190b"/><path d="M21 17h8v18h-8zM46 19h7v16h-7zM60 43h9v18h-9zM21 69h9v17h-9zM54 70h8v16h-8z" fill="#c94b45"/><path d="M31 20h6v15h-6zM55 17h9v18h-9zM21 43h8v18h-8zM43 45h7v16h-7zM32 71h7v15h-7z" fill="#e6bb48"/><path d="M39 17h6v18h-6zM68 20h8v15h-8zM31 45h9v16h-9zM71 45h7v16h-7zM41 69h9v17h-9zM65 69h9v17h-9z" fill="#4c8c86"/>'};
+const JARSVG=`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/><circle cx="37" cy="28" r="13" fill="#c98240"/><circle cx="60" cy="25" r="14" fill="#d99550"/><g fill="#4a2510"><circle cx="33" cy="24" r="2.5"/><circle cx="41" cy="29" r="2.5"/><circle cx="56" cy="19" r="2.500"/><circle cx="65" cy="24" r="2.5"/><circle cx="57" cy="29" r="2.5"/></g><path d="M25 38h50q7 24-3 44H28q-10-20-3-44z" fill="#b3132b"/><path d="M62 38h13q7 24-3 44H58q8-20 4-44z" fill="#7f0d1f"/><path d="M21 33h58v9H21z" fill="#e8e2d2"/><circle cx="48" cy="61" r="12" fill="#d99550"/><g fill="#4a2510"><circle cx="44" cy="57" r="2.5"/><circle cx="53" cy="59" r="2.5"/><circle cx="47" cy="66" r="2.5"/></g></svg>`;
+const nm=i=>who(z,i).f||who(z,i).n;
+function face(p){if(p.s==='jar')return JARSVG;const H=p.h,hair={long:`<path d="M20 82Q14 14 50 12t30 70H66V44H34v38z" fill="${H}"/>`,bun:`<circle cx="50" cy="12" r="11" fill="${H}"/><path d="M24 50Q20 18 50 17t26 33z" fill="${H}"/>`,bob:`<path d="M21 62Q16 14 50 13t29 49H66V42H34v20z" fill="${H}"/>`,curls:`<g fill="${H}"><circle cx="30" cy="32" r="12"/><circle cx="42" cy="22" r="12"/><circle cx="58" cy="22" r="12"/><circle cx="70" cy="32" r="12"/></g>`}[p.s]||`<path d="M26 48Q22 16 50 16t24 32z" fill="${H}"/>`;
+ const top={long:`<path d="M31 42Q34 22 56 24q14 4 13 18-18-2-22-12-4 10-16 12z" fill="${H}"/>`,bun:`<path d="M30 40q4-18 20-18t20 18q-20-14-40 0z" fill="${H}"/>`,bob:`<path d="M31 42q0-20 19-20t19 20z" fill="${H}"/>`,beard:`<path d="M31 38q2-17 19-17t19 17q-18-8-38 0z" fill="${H}"/><path d="M31 48q2 6 6 6 13-6 26 0 4 0 6-6 2 24-19 24T31 48z" fill="${H}"/>`,cap:`<path d="M27 36q2-24 24-24t22 24z" fill="#3f5fa8"/><path d="M24 34h56q4 6-4 7H24z" fill="#28407a"/>`,curls:`<path d="M31 38q19-14 38 0-4-16-19-16T31 38z" fill="${H}"/>`}[p.s];
+ const eye=`<circle cx="42" cy="47" r="3" fill="#17130a"/><circle cx="58" cy="47" r="3" fill="#17130a"/><path d="M43 60q7 5 14 0" stroke="${p.s==='beard'?'#f7ddc8':'#7a1f1f'}" stroke-width="3" fill="none"/>`;
+ return`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/>${hair}<path d="M16 86q6-20 34-20t34 20q-14 11-34 11T16 86z" fill="${p.c}"/><path d="M43 60h14v12q-7 6-14 0z" fill="${p.k}"/><path d="M31 40q0-18 19-18t19 18q0 28-19 28T31 40z" fill="${p.k}"/>${top}${eye}</svg>`}
+const KEY='moordkamer1';let S={lv:0,no:[1,1,1],won:0,seen:0};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.no)S={...S,...x}}catch(e){}
+let z,sel=0,note=false,hist=[],flash=-1;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const fresh=()=>{S.pos=Array(LV[S.lv].N).fill(null);S.notes={}};
+const snap=()=>{hist.push(JSON.stringify([S.pos,S.notes]));if(hist.length>200)hist.shift()};
+const say2=m=>$('msg').textContent=m||'';
+function load(isNew){z=make(S.lv,S.no[S.lv]);if(isNew||!S.pos||S.pos.length!==z.N)fresh();S.notes=S.notes||{};hist=[];sel=0;note=false;$('end').hidden=true;walls();draw();save();say2(S.pos.some(x=>x!=null)?'Verder waar je was.':'Kies een persoon en tik op een vakje.')}
+function walls(){const N=z.N,W=N*100,f=N*3.6;let d='',t='';
+ for(let c=0;c<N*N;c++){const x=c%N*100,y=(c/N|0)*100;if(c%N<N-1&&z.room[c]!==z.room[c+1])d+=`M${x+100} ${y}v100`;if(c<N*N-N&&z.room[c]!==z.room[c+N])d+=`M${x} ${y+100}h100`}
+ z.names.forEach((n,k)=>{const cs=[...Array(N*N).keys()].filter(c=>z.room[c]===k),sc=c=>(c%N<N-1&&z.room[c+1]===k?4:0)+(c<N||z.room[c-N]!==k?2:0)+(z.obj[c]?0:1),c=cs.sort((a,b)=>sc(b)-sc(a))[0],w=n[0].length*f*.6+f*.7,x=Math.min(c%N*100+5,W-w-5),y=(c/N|0)*100+5;
+  t+=`<rect x="${x}" y="${y}" width="${w}" height="${f*1.3}" rx="${f*.3}" fill="#17130a"/><text x="${x+w/2}" y="${y+f}" text-anchor="middle" font-size="${f}" font-weight="700" font-family="Work Sans,sans-serif" fill="#fff">${n[0]}</text>`});
+ $('walls').setAttribute('viewBox',`0 0 ${W} ${W}`);$('walls').innerHTML=`<path d="${d}" stroke="#17130a" stroke-width="${N*1.3}" stroke-linecap="square"/>${t}`}
+function draw(){const N=z.N;
+ $('info').innerHTML=`<b>Zaak ${S.no[S.lv]}</b>${z.theme.t}`;
+ $('levels').innerHTML=LV.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===S.lv}">${l.n}</button>`).join('');
+ const b=$('board');b.style.gridTemplate=`repeat(${N},minmax(0,1fr))/repeat(${N},minmax(0,1fr))`;
+ b.innerHTML=z.room.map((r,c)=>{const i=S.pos.indexOf(c),free=!z.obj[c]||WALK[z.obj[c]],dim=free&&i<0&&S.pos.some((p,j)=>p!=null&&j!==sel&&((p/N|0)===(c/N|0)||p%N===c%N)),ns=i<0?(S.notes[c]||[]):[];
+  return`<button class="cell${dim?' dim':''}${i>=0&&i===sel?' sel':''}${flash===c?' hint':''}" data-c="${c}" style="background:${COL[r]}" aria-label="Rij ${(c/N|0)+1}, kolom ${c%N+1}, ${z.names[r][0]}${z.obj[c]?', '+z.obj[c]:''}${i>=0?', '+nm(i):''}">${z.obj[c]?`<svg viewBox="-10 -14 120 120" aria-hidden="true">${OBJ[z.obj[c]]}</svg>`:''}${i>=0?face(who(z,i)):''}${ns.length?`<span class="notes">${ns.map(k=>`<i class="${k===sel?'on':''}">${who(z,k).n[0]}</i>`).join('')}</span>`:''}</button>`}).join('');
+ flash=-1;
+ const ids=[...Array(N).keys()];
+ $('people').style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
+ $('people').innerHTML=ids.map(i=>`<button class="p${i===sel?' on':''}${S.pos[i]!=null?' done':''}" data-p="${i}" aria-pressed="${i===sel}">${face(who(z,i))}<span>${who(z,i).n}</span></button>`).join('');
+ $('clue').innerHTML=`<b>${nm(sel)}</b><br>${say(z,sel)}`;
+ $('all').innerHTML=ids.map(i=>`<li><button data-p="${i}" class="${S.pos[i]!=null?'done':''}">${face(who(z,i))}<span><b>${nm(i)}.</b> ${say(z,i)}</span></button></li>`).join('');
+ $('note').setAttribute('aria-pressed',note);$('undo').disabled=!hist.length}
+function check(){if(S.pos.some(x=>x==null))return;const bad=S.pos.filter((c,i)=>c!==z.sol[i]).length;
+ if(bad)say2(`Er ${bad===1?'staat':'staan'} er nog ${bad} verkeerd.`);else accuse()}
+function accuse(m){$('end').hidden=false;$('endbox').innerHTML=`<h2 id="endh">Wie is de koekjesdief?</h2><p>${m||'Alles staat goed. Wie was alleen met de koekjestrommel?'}</p><div id="sus">${PEOPLE.slice(0,z.N-1).map((p,i)=>`<button class="btn" data-a="${i}">${face(p)}${p.n}</button>`).join('')}</div><button class="btn go" data-x="1">Kijk nog eens naar de plattegrond</button>`;$('endbox').querySelector('button').focus()}
+function win(){const k=PEOPLE[z.killer];S.won++;S.no[S.lv]++;fresh();save();$('endbox').innerHTML=`<div class="big">${face(k)}</div><h2 id="endh">${k.n} pikte de koekjes</h2><p>${k.n} was alleen met de trommel ${z.names[z.room[z.sol[z.killer]]][1]}. Je hebt nu ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</p><button class="btn go" data-n="1">Volgende zaak</button>${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`;$('endbox').querySelector('button').focus()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.c!=null){const c=+d.c,N=z.N,i=S.pos.indexOf(c);
+  if(z.obj[c]&&!WALK[z.obj[c]])return say2(`Hier staat een ${z.obj[c]}. Daar past niemand.`);
+  if(i>=0&&i!==sel){sel=i;say2(`${nm(i)} gekozen.`);return draw()}
+  if(note){if(i>=0)return;snap();const a=S.notes[c]||[];S.notes[c]=a.includes(sel)?a.filter(x=>x!==sel):[...a,sel].sort();say2('')}
+  else if(i===sel){snap();S.pos[sel]=null;say2('')}
+  else{const j=S.pos.findIndex((p,k)=>p!=null&&k!==sel&&((p/N|0)===(c/N|0)||p%N===c%N));
+   if(j>=0)return say2(`${nm(j)} staat al in deze ${(S.pos[j]/N|0)===(c/N|0)?'rij':'kolom'}.`);snap();S.pos[sel]=c;say2('')}
+  save();draw();if(!note)check()}
+ else if(d.p!=null){sel=+d.p;draw();if(b.closest('#all'))$('levels').scrollIntoView({block:'start'})}
+ else if(d.l!=null){if(+d.l!==S.lv){S.lv=+d.l;load(true)}}
+ else if(d.a!=null){+d.a===z.killer?win():accuse(`${PEOPLE[+d.a].n} was niet alleen met de trommel. Probeer het nog eens.`)}
+ else if(d.x)$('end').hidden=true;
+ else if(d.n){load(true);scrollTo(0,0)}
+ else if(b.id==='note'){note=!note;say2(note?'Notitie aan: tik op vakjes voor een letter.':'');draw()}
+ else if(b.id==='undo'&&hist.length){[S.pos,S.notes]=JSON.parse(hist.pop());say2('');save();draw()}
+ else if(b.id==='clear'){snap();fresh();say2('Alles gewist. Met Terug haal je het terug.');save();draw()}
+ else if(b.id==='skip'){S.no[S.lv]++;load(true);scrollTo(0,0)}
+ else if(b.id==='hint'){const w=S.pos.findIndex((c,i)=>c!=null&&c!==z.sol[i]);
+  if(w>=0){sel=w;say2(`${nm(w)} staat verkeerd. Lees de aanwijzing nog eens.`);return draw()}
+  let f=-1;solve(z,z.cl,S.pos,D=>(f=D.findIndex((x,i)=>x.length===1&&S.pos[i]==null))>=0);
+  if(f<0)return check();snap();S.pos[f]=flash=z.sol[f];sel=f;say2(`${nm(f)} kan nu alleen hier staan.`);save();draw();check()}
+});
+if(S.seen)$('rules').open=false;S.seen=1;
+load(false)}
+</script>
+<script>
+// Leerkwartier: link kopiëren, en deelknoppen in het venster na een opgeloste zaak.
+(function(){
+document.addEventListener('click',function(e){var b=e.target.closest('[data-kopie]');if(!b)return;
+ var ok=function(){b.textContent='Link gekopieerd'},nee=function(){prompt('Kopieer deze link:','https://leerkwartier.app/koekjes.html')};
+ try{navigator.clipboard.writeText('https://leerkwartier.app/koekjes.html').then(ok,nee)}catch(x){nee()}});
+var box=document.getElementById('endbox');
+new MutationObserver(function(){if(!box.querySelector('[data-n]')||box.querySelector('.deelrij'))return;
+ var r=document.querySelector('#deel .deelrij').cloneNode(true);r.querySelector('button').remove();box.appendChild(r)}).observe(box,{childList:true});
+})();
+</script>
+</body>
+</html>

@@ -8,7 +8,12 @@
 
 **Slogan**: "Een kwartier per dag leren, een leven lang slimmer."
 
-**Laatst bijgewerkt**: 10 december 2026.
+**Laatst bijgewerkt**: 24 december 2026.
+
+**Nieuw — Wie steelt de koekjes?**: een gratis logische puzzel voor het hele
+gezin op [leerkwartier.app/koekjes.html](https://leerkwartier.app/koekjes.html).
+Zet iedereen met de aanwijzingen op de juiste plek en ontmasker de koekjesdief.
+Drie niveaus, zonder account.
 
 **Nieuw — typ wat je wilt leren**: op
 [leerkwartier.app/scan-huiswerk](https://leerkwartier.app/scan-huiswerk) typt
