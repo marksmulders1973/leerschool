@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PAYWALL_ACTIVE } from "./config.js";
 import { startProefweek, datumNL } from "./proefweek.js";
 
-export default function ProefweekKnop({ plek = "app", stijl = "knop", style, naLogin = "/mijn" }) {
+export default function ProefweekKnop({ plek = "app", stijl = "knop", style, naLogin = null }) {
   const [stand, setStand] = useState({ bezig: false, melding: null, link: null });
   if (!PAYWALL_ACTIVE) return null;
 
@@ -21,7 +21,7 @@ export default function ProefweekKnop({ plek = "app", stijl = "knop", style, naL
     setStand({
       bezig: false,
       melding: r.tekst,
-      link: r.login ? { href: naLogin, tekst: "Naar Mijn pagina →" } : r.gebruikt ? { href: "/abonnement.html#familie", tekst: "Bekijk Familie →" } : null,
+      link: r.login ? { href: naLogin || `/abonnement.html?na=proef&van=${encodeURIComponent(plek)}`, tekst: "Inloggen met je e-mailadres →" } : r.gebruikt ? { href: "/abonnement.html#familie", tekst: "Bekijk Familie →" } : null,
     });
   };
 

@@ -104,6 +104,20 @@
   #koop-blok.na-januari .koop-lijst { background: transparent; color: #ffd54f; border: 2px solid #ffd54f; box-shadow: none; font-size: 1em; padding: 12px 18px; }
   .lk-onder-knop { margin-top: 8px; font-size: .92em; font-weight: 700; color: #69f0ae; }
   #koop-msg { margin-top: 6px; font-size: .9em; }
+  /* 26 dec 2026: e-mailveld direct onder de knoppen (public/prijs-login.js) */
+  #koop-login { max-width: 380px; box-sizing: border-box; margin-top: 12px; padding: 16px; border-radius: 14px; border: 2px solid #ffd54f; background: rgba(11,18,36,.85); }
+  #koop-login[hidden] { display: none; }
+  #koop-login .pl-kop { display: block; font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+  #koop-login .pl-uitleg { margin: 6px 0 12px; font-size: .9em; line-height: 1.45; }
+  #koop-login input[type=email], #koop-login input[type=text] { width: 100%; box-sizing: border-box; padding: 13px 14px; border-radius: 12px; border: 1px solid rgba(255,255,255,.4); background: #fff; color: #0b1224; font: inherit; font-size: 16px; }
+  #koop-login .pl-vink { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; font-size: .88em; line-height: 1.45; cursor: pointer; }
+  #koop-login .pl-vink input { width: 22px; height: 22px; flex: none; margin: 0; accent-color: #ffd54f; }
+  #koop-login button[type=submit] { width: 100%; margin-top: 12px; padding: 14px 18px; border: none; border-radius: 12px; background: #ffd54f; color: #0b1224; font: inherit; font-weight: 900; cursor: pointer; }
+  #koop-login button[disabled] { opacity: .65; cursor: default; }
+  #koop-login .pl-fout { color: #ffab91; font-size: .9em; font-weight: 700; margin-top: 8px; }
+  #koop-login .pl-fout:empty { display: none; }
+  #koop-login .pl-onder { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+  #koop-login .pl-link { background: none; border: none; padding: 8px 0; color: #80deea; font: inherit; font-size: .88em; text-decoration: underline; cursor: pointer; }
   .lk-klein { margin: 10px 0 0; font-size: .8em; opacity: .75; }
   .lk-klein a { color: inherit; }
   .lk-top-beeld { text-align: center; }
@@ -158,10 +172,11 @@
       <button type="button" class="koop-lijst" id="proef-knop" style="display:none">Probeer een week gratis</button>
       <button type="button" class="koop" data-plan="jaar" data-actie="knop">Kies Familie — € 39</button>
     </div>
+    <div id="koop-msg" role="status"></div>
+    <div id="koop-login" hidden></div>
     <div class="lk-onder-knop" id="onder-knop-proef" hidden>Een week gratis proberen, zonder betaalgegevens. Daarna <span data-actie="zin">€ 39 voor 12 maanden</span>: één keer betalen, stopt vanzelf.<br>Niet tevreden na betalen? Mail ons binnen 14 dagen, dan krijg je je geld terug.</div>
     <div class="lk-onder-knop" id="onder-knop-vooraf">Tot 1 januari 2027 is alles gratis. Familie start in januari: je krijgt dan één mailtje en kunt het eerst een week proberen.<br>Betaal je nu alvast? Dan loopt je jaar van 1 januari 2027 tot 1 januari 2028. Niet tevreden? Mail ons binnen 14 dagen, dan krijg je je geld terug.</div>
     <div class="lk-onder-knop" id="onder-knop-na" hidden>Niet tevreden? Mail ons binnen 14 dagen na betalen, dan krijg je je geld terug.</div>
-    <div id="koop-msg"></div>
     <p class="lk-klein">Nooit reclame. Betalen met iDEAL/Wero of kaart, je krijgt een factuur per mail.
       Code gekregen van je gemeente of een organisatie? <a href="/">Vul die eerst in</a>, dan hoef je niet te betalen.
       Met betalen ga je akkoord met onze <a href="/voorwaarden.html">voorwaarden</a>.</p>
@@ -217,7 +232,7 @@
   <p id="uitleg-proberen-vooraf"><strong>Eerst proberen?</strong> Tot 1 januari 2027 is alles gratis, dus je kunt Familie nu al uitproberen.
     Vanaf 2027 kun je Familie <strong>een week gratis proberen</strong>, zonder betaalgegevens. Na die week stopt het vanzelf.</p>
   <p id="uitleg-proberen-poort" hidden><strong>Eerst proberen?</strong> Je kunt Familie <strong>een week gratis proberen</strong>, zonder betaalgegevens.
-    Log in met je e-mailadres (via Mijn pagina) en tik op "Probeer een week gratis". Na die week stopt het vanzelf; je betaalt alleen als je zelf voor het jaar kiest.</p>
+    Tik op "Probeer een week gratis" en vul je e-mailadres in; je krijgt een code per mail. Na die week stopt het vanzelf; je betaalt alleen als je zelf voor het jaar kiest.</p>
   <p><strong>14 dagen bedenktijd:</strong> niet tevreden? Mail ons binnen 14 dagen en je krijgt alles terug, zonder vragen.</p>
   <p><strong>Alles in Familie:</strong></p>
   <ul class="lk-features">
@@ -322,6 +337,7 @@
 <p style="font-size:12px;opacity:.7;margin:6px 0 0">Leerkwartier · KvK 42176244 · btw-id NL005559830B23</p>
 </footer>
 
+<script src="/prijs-login.js"></script>
 <script>
   // 💳 Koop-knoppen (9 sep 2026): roepen /api/checkout-session aan. Zolang Stripe
   // niet actief is, antwoordt de server 503 met de wachtlijst-uitleg.
@@ -343,7 +359,7 @@
       var ses = null; try { ses = sessionStorage.getItem("lk_s"); if (!ses) { ses = Math.random().toString(36).slice(2) + Date.now().toString(36); sessionStorage.setItem("lk_s", ses); } } catch (e) {}
       var bron = q0.get("utm_source");
       if (!bron && document.referrer) { try { var h = new URL(document.referrer).hostname.toLowerCase(); bron = h.indexOf("leerkwartier") >= 0 ? "leerkwartier.app" : h.indexOf("facebook") >= 0 ? "fb" : h.indexOf("instagram") >= 0 ? "ig" : h.indexOf("threads") >= 0 ? "threads" : h.indexOf("google.") >= 0 ? "google" : h.slice(0, 40); } catch (e) {} }
-      var p = Object.assign({ uid: uid, plek: "prijspagina", poort: POORT_AAN, app_v: 1066 }, props || {});
+      var p = Object.assign({ uid: uid, plek: "prijspagina", poort: POORT_AAN, app_v: 1107 }, props || {});
       var van = q0.get("van"); if (van) p.van = String(van).slice(0, 40);
       var cmp = q0.get("utm_campaign"); if (cmp) p.utm_campaign = String(cmp).slice(0, 60);
       fetch("https://uxqnzrymyjbcpuzqktdm.supabase.co/rest/v1/events", {
@@ -357,10 +373,10 @@
   lkMeet("prijspagina_open");
   (function () {
     var q = new URLSearchParams(location.search), msg = document.getElementById("koop-msg");
-    function sessie() {
-      try { var raw = localStorage.getItem("sb-uxqnzrymyjbcpuzqktdm-auth-token"); var s = raw ? JSON.parse(raw) : {}; var u = s.user || {};
-        return { token: s.access_token || null, uid: (u.id && u.email && !u.is_anonymous) ? u.id : null, mail: u.email || null }; } catch (e) { return { token: null, uid: null, mail: null }; }
-    }
+    // 📧 26 dec 2026: geen account? Dan het e-mailveld hier onder de knop, en daarna gaat de actie verder.
+    var login = PrijsLogin({ sleutel: LK_ANON, meet: lkMeet, vak: document.getElementById("koop-login"), gaVerder: function (actie) { if (actie === "jaar") betaal("jaar"); else startProef(); } });
+    async function huidigeSessie() { return (await login.sessie()) || { token: null, uid: null, mail: null }; }
+    var startProef = function () {};
     if (POORT_AAN) {
       var kb0 = document.getElementById("koop-blok"); if (kb0) kb0.classList.add("na-januari");
       var kl0 = document.getElementById("koop-lijst"); if (kl0) kl0.style.display = "none";
@@ -378,11 +394,11 @@
         lkMeet("proeflink_open");
         setTimeout(function () { try { pk.scrollIntoView({ behavior: "smooth", block: "center" }); } catch (e) {} }, 300);
       }
-      if (pk) pk.addEventListener("click", async function () {
+      startProef = async function () {
+        login.dicht();
         msg.textContent = "Even bezig…";
-        try { if (window.va) window.va("event", { name: "proefweek_klik", data: { plek: "prijspagina" } }); } catch (e) {}
-        lkMeet("proefweek_klik", proefLink ? { via: "mail-link" } : null);
-        var s = sessie();
+        var s;
+        try { s = await huidigeSessie(); } catch (e) { msg.textContent = "Geen verbinding. Probeer het zo nog een keer."; return; }
         if ((!s.token || !s.uid) && proefLink) {
           try {
             var rl = await fetch("/api/checkout-session?action=proefweek", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ proeflink: proefLink }) });
@@ -402,8 +418,8 @@
         }
         if (!s.token || !s.uid) {
           lkMeet("proefweek_login_nodig");
-          msg.textContent = "Log eerst in met je e-mailadres, dan hoort de proefweek bij jouw account en werkt hij op al je apparaten.";
-          var a0 = document.createElement("a"); a0.href = "/mijn"; a0.textContent = " Naar Mijn pagina →"; a0.style.color = "inherit"; a0.style.fontWeight = "800"; msg.appendChild(a0);
+          msg.textContent = "";
+          login.open("proef");
           return;
         }
         try {
@@ -418,9 +434,14 @@
             return;
           }
           lkMeet("proefweek_geweigerd", { reden: d0.gebruikt ? "gebruikt" : d0.alActief ? "al_actief" : String(r0.status) });
+          if (d0.login) { msg.textContent = ""; login.open("proef"); return; }
           msg.textContent = d0.error || "Dat ging niet door.";
-          if (d0.login) { var a2 = document.createElement("a"); a2.href = d0.login; a2.textContent = " Naar Mijn pagina →"; a2.style.color = "inherit"; a2.style.fontWeight = "800"; msg.appendChild(a2); }
         } catch (e) { msg.textContent = "Ging niet door — probeer het later nog eens."; }
+      };
+      if (pk) pk.addEventListener("click", function () {
+        try { if (window.va) window.va("event", { name: "proefweek_klik", data: { plek: "prijspagina" } }); } catch (e) {}
+        lkMeet("proefweek_klik", proefLink ? { via: "mail-link" } : null);
+        startProef();
       });
     }
     // 💛 Bedankt-melding na betalen (Mark 30 sep 2026): een echt "bedankt", niet alleen een regeltje.
@@ -461,20 +482,36 @@
       lkMeet("prijs_lijst_klik");
       var wl = document.getElementById("waitlist"); if (wl) { setTimeout(function () { var i = wl.querySelector("input[type=email]"); if (i) i.focus(); }, 500); }
     });
+    async function betaal(plan) {
+      login.dicht();
+      msg.textContent = "Even bezig…";
+      try {
+        var s = await huidigeSessie();
+        if (!s.uid) { lkMeet("betalen_login_nodig"); msg.textContent = ""; login.open("jaar"); return; }
+        var r = await fetch("/api/checkout-session?action=checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: plan, userId: s.uid, email: s.mail }) });
+        var d = await r.json();
+        if (d.url) { lkMeet("familie_naar_betalen", { plan: plan }); location.href = d.url; return; }
+        if (d.login) { msg.textContent = ""; login.open("jaar"); return; }
+        msg.textContent = d.error || "Nog niet beschikbaar.";
+      } catch (e) { msg.textContent = "Ging niet door — probeer het later nog eens."; }
+    }
     document.querySelectorAll("button.koop").forEach(function (b) {
-      b.addEventListener("click", async function () {
-        msg.textContent = "Even bezig…";
+      b.addEventListener("click", function () {
         lkMeet("familie_klik", { plan: b.dataset.plan || "jaar" });
-        try {
-          var uid = null, mail = null; try { var raw = localStorage.getItem("sb-uxqnzrymyjbcpuzqktdm-auth-token"); var u = raw ? (JSON.parse(raw).user || {}) : {}; uid = (u.id && u.email && !u.is_anonymous) ? u.id : null; mail = u.email || null; } catch (e) {}
-          var r = await fetch("/api/checkout-session?action=checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ plan: b.dataset.plan, userId: uid, email: mail }) });
-          var d = await r.json();
-          if (d.url) { lkMeet("familie_naar_betalen", { plan: b.dataset.plan || "jaar" }); location.href = d.url; return; }
-          msg.textContent = d.error || "Nog niet beschikbaar.";
-          if (d.login) { var a = document.createElement("a"); a.href = d.login; a.textContent = " Naar Mijn pagina →"; a.style.color = "inherit"; a.style.fontWeight = "800"; msg.appendChild(a); }
-        } catch (e) { msg.textContent = "Ging niet door — probeer het later nog eens."; }
+        betaal(b.dataset.plan || "jaar");
       });
     });
+    // Terug via de link in de mail, of vanuit de app met ?na=proef.
+    if (q.get("betaald") !== "1") login.terugkeer().then(async function (t) {
+      if (t.fout) { login.open(t.actie, t.fout); return; }
+      if (t.mail) {
+        if (t.actie === "proef") { startProef(); return; }
+        // Betalen nooit vanzelf starten vanuit een link: eerst laten zien op welk adres, dan zelf tikken.
+        msg.textContent = "Je bent ingelogd als " + t.mail + "." + (t.actie === "jaar" ? " Tik op de knop \"Kies Familie\" om te betalen." : "");
+        return;
+      }
+      if (t.actie && !(await huidigeSessie()).uid) login.open(t.actie);
+    }).catch(function () {});
   })();
   // Mark heeft Supabase waitlist-tabel klaar (upgrade_waitlist met email/plan).
   // We posten via anon-key direct naar de REST-endpoint. Geen edge function nodig.

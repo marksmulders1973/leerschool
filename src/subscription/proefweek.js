@@ -2,7 +2,7 @@
 // Eén functie: vraag de server om 7 dagen Familie voor het ingelogde account.
 // Antwoord-vormen (allemaal zonder exceptions, de UI kiest de tekst):
 //   { ok: true, validUntil }                        → gelukt, cache gewist, pagina herladen
-//   { login: true, tekst }                          → eerst inloggen met e-mail (via /mijn)
+//   { login: true, tekst }                          → eerst inloggen met e-mail (e-mailveld op /abonnement.html?na=proef)
 //   { alActief: true, tekst } · { gebruikt: true, tekst } · { fout: true, tekst }
 import supabase from "../supabase.js";
 import { track } from "../utils.js";

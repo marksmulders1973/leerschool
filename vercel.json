@@ -89,12 +89,12 @@
   "redirects": [
     {
       "source": "/ooievaarspas",
-      "destination": "/?partner=OOIEVAAR2027",
+      "destination": "/?partner=OOIEVAAR2028",
       "permanent": false
     },
     {
       "source": "/ooievaarspas.html",
-      "destination": "/?partner=OOIEVAAR2027",
+      "destination": "/?partner=OOIEVAAR2028",
       "permanent": false
     },
     {
