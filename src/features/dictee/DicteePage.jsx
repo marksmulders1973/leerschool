@@ -18,7 +18,7 @@ import supabase from "../../supabase";
 import { spreekMetMeelezen } from "../../shared/spraakTekst.js";
 import { track } from "../../utils.js";
 import { recordAnswerForPath, recordRefAnswer } from "../mastery/mastery.js";
-import { DICTEE, GROEPEN, kiesDictee, vergelijk, NK_GROEP } from "./dicteeData.js";
+import { DICTEE, GROEPEN, kiesDictee, vergelijk, hoofdletterTeltNiet, NK_GROEP } from "./dicteeData.js";
 import { kwartierBlokVan, blokKlaar } from "../vandaag/kwartier.js";
 
 const WACHT_MS = 3200;      // zo lang wacht Charley op de eerste letter
@@ -145,10 +145,11 @@ function contextVoor(w, eigen) {
   return HOMOFONEN[String(w).toLowerCase()] || "";
 }
 function schoolItems(woorden) {
-  return woorden.map((o) => {
+  const kaal = woorden.map((o) => (typeof o === "string" ? o : o.woord));
+  return woorden.map((o, i) => {
     const w = typeof o === "string" ? o : o.woord;
     const ctx = contextVoor(w, typeof o === "string" ? "" : o.context);
-    return { zin: w, woord: w, los: true, cat: "school", context: ctx, regel: `Zo schrijf je het: ${w.split("").join("-")}.` };
+    return { zin: w, woord: w, ...(hoofdletterTeltNiet(kaal, i) ? { ook: [w] } : {}), los: true, cat: "school", context: ctx, regel: `Zo schrijf je het: ${w.split("").join("-")}.` };
   });
 }
 // 📬 Klaarzetten voor je kind of je klas (Mark 10 sep 2026: "als ouder wil ik die woorden als dictee

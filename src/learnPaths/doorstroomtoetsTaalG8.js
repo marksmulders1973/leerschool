@@ -881,6 +881,7 @@ const steps = [
         options: ["Met 'altijd' of 'nooit'", "Met jaartallen en cijfers", "Met namen van personen", "Heel korte antwoorden"],
         answer: 0,
         wrongHints: [null, "Cijfers zijn vaak juiste feiten.", "Namen kunnen kloppen.", "Lengte zegt niets over juistheid."],
+        explanation: "**Altijd** en **nooit** laten geen enkele uitzondering toe. Eén uitzondering in de tekst en het antwoord klopt al niet meer. Let op: het is een tip, geen regel. Kijk altijd in de tekst of het er echt zo staat.",
       },
       {
         q: "Een tekst gaat over hoe **honden helpen** bij brand. Wat is de **hoofdgedachte**?",
@@ -1400,10 +1401,10 @@ const steps = [
       {
         q: "*'Lisa wilde naar buiten. **Daarom** trok ze haar jas aan.'*\n\nWelk verband geeft het woord **daarom** aan?",
         ref: "1F",
-        options: ["Oorzaak en gevolg", "Tegenstelling", "Opsomming", "Vergelijking"],
+        options: ["Reden en gevolg", "Tegenstelling", "Opsomming", "Vergelijking"],
         answer: 0,
         wrongHints: [null, "Staat er iets tegenover elkaar? Lisa wilde naar buiten, en ze trok haar jas aan.", "Bij een opsomming komt er iets bij. Wat heeft de jas met naar buiten willen te maken?", "Een vergelijking gebruikt 'zoals' of 'net als'."],
-        explanation: "**Daarom** verbindt een reden (naar buiten willen) met een gevolg (jas aantrekken) = oorzaak-gevolg.",
+        explanation: "**Daarom** verbindt een reden (naar buiten willen) met wat ze daardoor deed (jas aantrekken). Dat verband heet **reden en gevolg**. Een **oorzaak** is iets anders: dat gebeurt vanzelf, zonder dat iemand het kiest, zoals regen waardoor de straat nat wordt.",
       },
       {
         q: "*'Veel mensen denken dat spinnen insecten zijn. **Dit** klopt niet: insecten hebben zes poten, spinnen acht.'*\n\nWaar verwijst **dit** naar?",

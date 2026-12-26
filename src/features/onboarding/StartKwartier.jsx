@@ -47,7 +47,7 @@ import supabase from "../../supabase.js";
 import { telAntwoordVoorVriend } from "../referral/referral.js";
 import { actievePartnerCode, partnerFamilieTot } from "../referral/partnerCode.js";
 import { PARTNER_NAMEN } from "../../components/PartnerWelkom.jsx";
-import { bouwStartVragen, markeerStartKwartierGedaan, parseGroep, onderwerpVan } from "./startKwartier.js";
+import { bouwStartVragen, voegVragenSamen, markeerStartKwartierGedaan, parseGroep, onderwerpVan } from "./startKwartier.js";
 import { klasId, thuisLink } from "../../shared/klasQr.js";
 import { markeerGezien } from "../../shared/geziendeVragen.js";
 import GroepPoort from "./GroepPoort.jsx";
@@ -100,6 +100,43 @@ function uitlegVan(v) {
   return v?.explanation || v?.uitleg || v?.uitlegPad?.niveaus?.basis || null;
 }
 
+// ── Leestekst bij een vraag ───────────────────────────────────────
+// Leesvraag uit een leerpad: de tekst hoort erbij (Mark 29 sep 2026, "ik zie geen tekst").
+// 26 dec 2026: het vak is hoogstens 45% van het scherm hoog en hield op een telefoon precies na de eerste
+// alinea op; niets liet zien dat er meer was. Past de tekst niet, dan staat er nu een knop onder.
+function LeesTekstVak({ tekst }) {
+  const [open, setOpen] = useState(false);
+  const [past, setPast] = useState(true);
+  const vakRef = useRef(null);
+  useEffect(() => {
+    const el = vakRef.current;
+    if (!el) return undefined;
+    const meet = () => setPast(el.scrollHeight <= el.clientHeight + 4);
+    meet();
+    window.addEventListener("resize", meet);
+    return () => window.removeEventListener("resize", meet);
+  }, [tekst, open]);
+  return (
+    <div style={{ marginBottom: 12, borderRadius: 12, background: "rgba(255,255,255,0.05)", border: "1px solid var(--color-border-soft)", overflow: "hidden" }}>
+      <div ref={vakRef} style={{ maxHeight: open ? "none" : "45vh", overflowY: "auto", padding: "10px 12px", fontSize: 17, lineHeight: 1.6 }}>
+        <div style={{ fontSize: 13, fontWeight: 800, color: "var(--color-text-muted)", marginBottom: 6 }}>📖 Lees eerst de tekst</div>
+        {/* Voorlezen + grotere letters (Mark 4 okt 2026): eigen knop in het kader. */}
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
+          <LuisterKnop tekst={tekst.replace(/\*\*/g, "")} maat={38} label="Lees de tekst voor" />
+          <span style={{ fontSize: 13, fontWeight: 700, color: "#5b86b8" }}>Lees de tekst voor</span>
+        </div>
+        {tekst.split(/\n\s*\n/).map((p, k) => <p key={k} style={{ margin: "0 0 10px" }}><MdInline text={p} /></p>)}
+      </div>
+      {!open && !past && (
+        <button type="button" onClick={() => setOpen(true)}
+          style={{ display: "block", width: "100%", padding: "12px", border: "none", borderTop: "1px solid var(--color-border-soft)", background: "rgba(255,213,79,0.14)", color: "#ffd54f", fontFamily: "var(--font-display)", fontSize: 16, fontWeight: 700, cursor: "pointer" }}>
+          De tekst gaat verder: lees alles ↓
+        </button>
+      )}
+    </div>
+  );
+}
+
 // ── Vraag ─────────────────────────────────────────────────────────
 export function VraagKaart({ vraag, nummer, totaal, onBeantwoord, onVerder, bron = "start-kwartier" }) {
   const [gekozen, setGekozen] = useState(null);
@@ -126,18 +163,7 @@ export function VraagKaart({ vraag, nummer, totaal, onBeantwoord, onVerder, bron
       <div style={{ fontSize: 13, color: "var(--color-text-muted)", marginBottom: 6 }}>
         Vraag {nummer} van {totaal}{onderwerpVan(vraag) ? " · " + onderwerpVan(vraag) : ""}
       </div>
-      {vraag.leesTekst && (
-        // Leesvraag uit een leerpad: de tekst hoort erbij (Mark 29 sep 2026, "ik zie geen tekst").
-        <div style={{ maxHeight: "45vh", overflowY: "auto", padding: "10px 12px", marginBottom: 12, borderRadius: 12, background: "rgba(255,255,255,0.05)", border: "1px solid var(--color-border-soft)", fontSize: 17, lineHeight: 1.6 }}>
-          <div style={{ fontSize: 13, fontWeight: 800, color: "var(--color-text-muted)", marginBottom: 6 }}>📖 Lees eerst de tekst</div>
-          {/* Voorlezen + grotere letters (Mark 4 okt 2026): eigen knop in het kader. */}
-          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 8 }}>
-            <LuisterKnop tekst={String(vraag.leesTekst).replace(/\*\*/g, "")} maat={38} label="Lees de tekst voor" />
-            <span style={{ fontSize: 13, fontWeight: 700, color: "#5b86b8" }}>Lees de tekst voor</span>
-          </div>
-          {String(vraag.leesTekst).split(/\n\s*\n/).map((p, k) => <p key={k} style={{ margin: "0 0 10px" }}><MdInline text={p} /></p>)}
-        </div>
-      )}
+      {vraag.leesTekst && <LeesTekstVak tekst={String(vraag.leesTekst)} />}
       <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
         {vraagSpraak && <LuisterKnop tekst={vraagSpraak} maat={40} label="Lees de vraag voor" />}
         <p style={{ ...S.vraag, flex: 1, minWidth: 0 }}><MdInline text={vraag.q} /></p>
@@ -569,15 +595,8 @@ export default function StartKwartier({ userName, userLevel, authUser, onStop, o
     }).then((v) => {
       if (dood) return;
       track("startkwartier_laad", { fase: "alles", ms: Date.now() - t0, groep, n: v.length });
-      // Zit het kind nog op vraag 1 (of het kaartje erna), dan de volledige
-      // om-en-om-lijst nemen; anders de resterende vragen erachter plakken
-      // zodat de vraag onder de neus nooit wisselt.
-      setVragen((huidig) => {
-        if (!huidig || !huidig.length) return v;
-        if (stapIdxRef.current <= 1) return v;
-        const bekend = new Set(huidig.map((q) => q.id || q.question || JSON.stringify(q)));
-        return huidig.concat(v.filter((q) => !bekend.has(q.id || q.question || JSON.stringify(q)))).slice(0, Math.max(huidig.length, v.length));
-      });
+      // De vragen die het kind al zag of nu ziet blijven staan; de rest komt om-en-om uit de volledige lijst.
+      setVragen((huidig) => voegVragenSamen(huidig, v, stapIdxRef.current));
     }).catch(() => { if (!dood && !eersteGezet) setVragen([]); });
     return () => { dood = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps

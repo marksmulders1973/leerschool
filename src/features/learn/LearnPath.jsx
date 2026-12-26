@@ -246,6 +246,24 @@ function renderTable(block, key) {
   );
 }
 
+// Herleestekst boven de vraag: gewone tekst via MdInline, tabellen als echte tabel.
+// Tot 26 dec 2026 zag een kind hier de kale streepjes ("|---|---|") van bv. een dienstregeling.
+function TekstMetTabellen({ text }) {
+  const delen = [];
+  for (const regel of String(text || "").split("\n")) {
+    const tabel = regel.trim().startsWith("|");
+    const laatste = delen[delen.length - 1];
+    if (laatste && laatste.tabel === tabel) laatste.regels.push(regel);
+    else delen.push({ tabel, regels: [regel] });
+  }
+  if (!delen.some((d) => d.tabel && d.regels.length > 1)) return <MdInline text={text} />;
+  return delen.map((d, i) => {
+    const blok = d.regels.join("\n");
+    if (d.tabel && d.regels.length > 1) return renderTable(blok, i);
+    return blok.trim() ? <div key={i}><MdInline text={blok.replace(/^\n+|\n+$/g, "")} /></div> : null;
+  });
+}
+
 function Explanation({ text }) {
   const blocks = text.split("\n\n");
   return (
@@ -1783,7 +1801,7 @@ export default function LearnPath({ pathId, initialStepIdx, userName, authUser, 
                         <span style={{ fontSize: 13, fontWeight: 700, color: "#5b86b8" }}>Lees de tekst voor</span>
                       </div>
                     )}
-                    <MdInline text={stapLeesTekst || step.explanation} />
+                    <TekstMetTabellen text={stapLeesTekst || step.explanation} />
                   </div>
                 )}
               </div>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import pathManifest from "../../learnPaths/pathManifest.generated.json";
-import { parseGroep, kiesStartPaden, verweefVragen, START_VAKKEN } from "./startKwartier.js";
+import { parseGroep, kiesStartPaden, verweefVragen, voegVragenSamen, START_VAKKEN } from "./startKwartier.js";
 
 describe("parseGroep", () => {
   it("leest losse cijfers en groep-strings", () => {
@@ -53,5 +53,24 @@ describe("verweefVragen", () => {
   it("stopt netjes als paden leeg zijn", () => {
     expect(verweefVragen([[], ["t1"]], 5)).toEqual(["t1"]);
     expect(verweefVragen([[], []], 5)).toEqual([]);
+  });
+});
+
+describe("voegVragenSamen", () => {
+  const v = (pathId, q) => ({ pathId, q });
+  const a1 = v("a", "1"), a2 = v("a", "2"), b1 = v("b", "1"), b2 = v("b", "2"), c1 = v("c", "1");
+  const alles = [a1, b1, c1, a2, b2];
+  it("neemt de volledige lijst als er nog niets stond", () => {
+    expect(voegVragenSamen(null, alles, 0)).toEqual(alles);
+    expect(voegVragenSamen([a1, a2], alles, 0)).toEqual(alles);
+  });
+  it("wisselt de vraag die het kind nu ziet nooit om", () => {
+    const r = voegVragenSamen([a1, a2], alles, 1);
+    expect(r[1]).toBe(a2);
+    expect(r).toEqual([a1, a2, b1, c1, b2]);
+  });
+  it("met opwarmvraag blijft de volgorde gelijk aan de volledige lijst", () => {
+    const o = v(null, "op");
+    expect(voegVragenSamen([o, a1, a2], [o, ...alles], 1)).toEqual([o, ...alles]);
   });
 });

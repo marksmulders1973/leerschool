@@ -124,3 +124,6 @@ nieuwe code aanmaken voor de gemeente Den Haag"* → **jaarcode-model**:
   afspraak, nieuw jaar). Pashouders die in 2027 claimden, claimen in 2028 opnieuw met de nieuwe code.
 - Afspraak met de gemeente blijft heel: pashouders krijgen Familie gratis zolang de vriendschap loopt;
   de code wisselt alleen per jaar. Eventuele uitleg aan Esther = informatieplicht, geen toestemming nodig.
+- ✅ **26 dec 2026 (v1107):** `leerkwartier.app/ooievaarspas` stuurt door naar OOIEVAAR2028 (geldig t/m
+  31-12-2028, live gecontroleerd). OOIEVAAR2027 blijft werken t/m 31-12-2027. Poster en bericht-beeld met de
+  nieuwe code staan in `Desktop\dagrapport\januari-oproep\per-organisatie`. Mail aan Esther = concept, nog niet verstuurd.

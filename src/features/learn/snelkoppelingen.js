@@ -68,6 +68,11 @@ export const SNELKOPPELINGEN = [
     woorden: ["begrijpend lezen", "tekst begrijpen", "leesvragen", "lezen"] },
   { id: "tafels", emoji: "✖️", label: "Tafels oefenen", uitleg: "Alle tafels, met trucs en tempo.", pad: "/tafels",
     woorden: ["tafels", "tafel", "keersommen", "vermenigvuldigen", "tafel van", "keer"] },
+  // 26 dec 2026: melding "ik mis uitleg over verhoudingstabellen en breuken": die lessen waren er al.
+  { id: "les-verhoudingen", emoji: "⚖️", label: "Verhoudingen en verhoudingstabellen (les)", uitleg: "Uitleg stap voor stap, met een plaatje en oefenvragen.", pad: "/leren/pad?id=verhoudingen-po",
+    woorden: ["verhoudingstabel", "verhoudingstabellen", "verhouding", "verhoudingen", "uitleg verhoudingstabel"] },
+  { id: "les-breuken", emoji: "🍕", label: "Breuken (les)", uitleg: "Uitleg stap voor stap, met een plaatje en oefenvragen.", pad: "/leren/pad?id=breuken-po",
+    woorden: ["breuk", "breuken", "uitleg breuken", "teller", "noemer", "gelijknamig", "breuken oefenen"] },
   { id: "verhoudingstabellen", emoji: "📐", label: "Verhoudingstabellen (print, groep 8)", uitleg: "Werkblad met uitleg, voorbeeld, 8 sommen en antwoorden.", pad: "/verhoudingstabellen-oefenblad.html",
     woorden: ["verhoudingstabel", "verhoudingstabellen", "verhoudingen printen", "verhoudingen werkblad", "verhoudingstabel oefenen"] },
   { id: "tafelbladen", emoji: "🖨️", label: "Tafelbladen (print)", uitleg: "Werkbladen met tafels om te printen.", pad: "/tafelbladen",

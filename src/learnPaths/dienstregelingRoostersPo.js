@@ -11,10 +11,46 @@ const chapters = [
   { letter: "D", title: "In het echt: plannen met roosters", emoji: "🗺️", from: 3, to: 3 },
 ];
 
+// Plaatje bij de uitleg (melding 12 dec 2026): rij en kolom gekleurd, het vakje waar ze kruisen omcirkeld.
+function treintabelSvg() {
+  return `<svg viewBox="0 0 320 200">
+<rect x="0" y="0" width="320" height="200" fill="rgba(255,255,255,0.04)"/>
+<text x="160" y="22" text-anchor="middle" fill="#00c853" font-size="14" font-family="Arial" font-weight="bold">Zo lees je de tabel</text>
+<rect x="12" y="68" width="296" height="30" fill="rgba(105,178,255,0.22)"/>
+<rect x="176" y="38" width="64" height="120" fill="rgba(255,213,79,0.18)"/>
+<rect x="12" y="38" width="296" height="120" fill="none" stroke="#00c853" stroke-width="1.2" rx="6"/>
+<line x1="12" y1="68" x2="308" y2="68" stroke="#00c853" stroke-width="0.6"/>
+<line x1="12" y1="98" x2="308" y2="98" stroke="#00c853" stroke-width="0.6"/>
+<line x1="12" y1="128" x2="308" y2="128" stroke="#00c853" stroke-width="0.6"/>
+<line x1="112" y1="38" x2="112" y2="158" stroke="#00c853" stroke-width="0.5"/>
+<line x1="176" y1="38" x2="176" y2="158" stroke="#00c853" stroke-width="0.5"/>
+<line x1="240" y1="38" x2="240" y2="158" stroke="#00c853" stroke-width="0.5"/>
+<ellipse cx="208" cy="83" rx="24" ry="12" fill="none" stroke="#ffd54f" stroke-width="2"/>
+<text x="62" y="57" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Station</text>
+<text x="144" y="57" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Trein A</text>
+<text x="208" y="57" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Trein B</text>
+<text x="272" y="57" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Trein C</text>
+<text x="62" y="87" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Utrecht</text>
+<text x="144" y="87" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">9:10</text>
+<text x="208" y="87" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">9:40</text>
+<text x="272" y="87" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">10:10</text>
+<text x="62" y="117" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Amersfoort</text>
+<text x="144" y="117" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">9:25</text>
+<text x="208" y="117" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">9:55</text>
+<text x="272" y="117" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">10:25</text>
+<text x="62" y="147" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial" font-weight="bold">Zwolle</text>
+<text x="144" y="147" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">10:00</text>
+<text x="208" y="147" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">10:30</text>
+<text x="272" y="147" text-anchor="middle" fill="#e0e6f0" font-size="13" font-family="Arial">11:00</text>
+<text x="160" y="182" text-anchor="middle" fill="#e0e6f0" font-size="12" font-family="Arial">Rij Utrecht + kolom Trein B = vertrek om 9:40</text>
+</svg>`;
+}
+
 const steps = [
   // ─── A. Dienstregeling ────────────────────────────────────
   {
     title: "Een dienstregeling (trein/bus) lezen",
+    svg: treintabelSvg(),
     explanation:
       "Een **dienstregeling** is een tabel met vertrek- en aankomsttijden. Je leest 'm zo: zoek de juiste **rij** (het station) en de juiste **kolom** (de trein/bus).\n\n" +
       "Voorbeeld treintabel:\n\n" +

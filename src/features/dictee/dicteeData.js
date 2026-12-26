@@ -222,6 +222,17 @@ DICTEE[NK_GROEP] = [
 
 export const GROEPEN = [4, 5, 6, 7, 8];
 
+/**
+ * Zelf ingevoerde woorden: welke hoofdletters horen er echt? Een telefoon zet vanzelf een hoofdletter
+ * aan het begin van elke regel ("Spelling"); dan is "spelling" ook goed. Bij de eerste regel, of als
+ * meer dan de helft van de lijst zo begint, telt de hoofdletter niet mee. Anders wel (Amsterdam).
+ */
+export function hoofdletterTeltNiet(woorden, i) {
+  const groot = (w) => { const c = String(w || "")[0] || ""; return c !== c.toLowerCase(); };
+  if (!groot(woorden[i])) return false;
+  return i === 0 || woorden.filter(groot).length > woorden.length / 2;
+}
+
 /** kies n items voor een groep; recente woorden (localStorage) eerst mijden */
 export function kiesDictee(groep, n = 10) {
   const lijst = DICTEE[groep] || DICTEE[6];
@@ -242,10 +253,13 @@ export function kiesDictee(groep, n = 10) {
  * vergeten letter niet de hele rest rood maakt (tweede opinie 9 sep 2026).
  */
 export function vergelijk(getypt, doel, ook = []) {
-  const a = String(getypt || "").trim();
+  // Telefoons typen een krul-apostrof (foto’s) en soms een dubbele spatie: dat is geen spelfout.
+  const glad = (s) => String(s || "").normalize("NFC").replace(/[\u2018\u2019\u02BC\u00B4`]/g, "'").replace(/\s+/g, " ").trim();
+  const a = glad(getypt);
+  doel = glad(doel); ook = (ook || []).map(glad);
   const norm = (s) => s.toLowerCase().replace(/[.,!?;:]+$/, "");
   const hoofdletterOk = doel[0] !== doel[0].toUpperCase() || a[0] === doel[0];
-  const goed = (norm(a) === norm(doel) && hoofdletterOk) || (ook || []).some((v) => norm(a) === norm(v));
+  const goed = (norm(a) === norm(doel) && hoofdletterOk) || ook.some((v) => norm(a) === norm(v));
   // uitlijning via langste gemeenschappelijke deelreeks (kleine woorden, dus O(n·m) is prima)
   const A = a.toLowerCase(), D = doel.toLowerCase();
   const n = A.length, m = D.length;

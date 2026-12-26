@@ -826,9 +826,10 @@ const steps = [
         },
       },
       {
-        q: "**5/6 − 2/6** = ?",
+        q: "**5/6 − 2/6** = ?\n\nSchrijf het antwoord zo eenvoudig mogelijk.",
         options: ["1/2","3/12","7/6","2/6"],
         answer: 0,
+        explanation: "5 − 2 = 3 en de noemer blijft 6, dus je krijgt **3/6**. Dat is precies de helft: deel boven en onder door 3 en je hebt **1/2**. 3/6 en 1/2 zijn evenveel.",
         wrongHints: [null,"Je rekende ook met de noemers — de noemer blijft 6, alleen de tellers trek je af.","Je hebt opgeteld — maar het is een min-som.","Kijk nog eens naar je aftreksom in de teller: klopt die?"],
         uitlegPad: {
           stappen: [{ titel: "Trek af + vereenvoudig", tekst: "5-2=3. Noemer blijft 6 → 3/6. Vereenvoudig: 3/6 → 1/2." }],

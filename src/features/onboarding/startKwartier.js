@@ -145,6 +145,18 @@ export function verweefVragen(perPad, aantal = AANTAL_VRAGEN) {
   }
 }
 
+// De volledige lijst neemt de voorlopige over zonder iets te veranderen aan de vragen die het kind al
+// zag of nu ziet. Melding 22 dec 2026 ("ik druk op het goede antwoord en hij gaat gelijk naar
+// verkeerde"): bij een vak-knop stond op plek 2 eerst de tweede vraag van pad 1; na het laden kwam
+// daar een vraag van pad 2, terwijl de tik van het kind bleef staan.
+export function voegVragenSamen(huidig, volledig, stapIdx = 0) {
+  if (!huidig || !huidig.length) return volledig;
+  const gezien = huidig.slice(0, stapIdx + 1);
+  const sleutel = (v) => v.id || [v.pathId || "", v.q, ...(v.options || [])].join("|");
+  const bekend = new Set(gezien.map(sleutel));
+  return gezien.concat(volledig.filter((v) => !bekend.has(sleutel(v)))).slice(0, Math.max(gezien.length, volledig.length));
+}
+
 // Idee 4 (dagrapport 10 sep 2026): 6 van de 10 starters zagen géén vraag —
 // de vragen van alle 4-5 paden werden eerst allemaal geladen (20-70 s op een
 // telefoon). Nu: het eerste pad apart laden en meteen via `onEerste` teruggeven,
