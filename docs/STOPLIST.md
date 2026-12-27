@@ -37,7 +37,7 @@ Alleen "**ja, want hier is het didactische bewijs**" = JA.
 - Bedragen in het park aanklikbaar → uitleg → leerpad (de economie-brug).
 
 **Guardrails** (hier zit de oude angst nog in):
-- **Geen sociale vergelijking / ranglijsten / publieke scores.** Dát gaf de Cito-doelgroep faalangst — niet de muntjes zelf. Park blijft een privé-beloning. Uitzondering op verzoek van Mark (27 dec 2026): het losse spel `koekjes.html` heeft een openbaar scorebord per niveau. Meedoen is een keuze en gaat met een verzonnen speurnaam. Geldt niet voor oefenen, toetsen of het park.
+- **Geen sociale vergelijking / ranglijsten / publieke scores.** Dát gaf de Cito-doelgroep faalangst — niet de muntjes zelf. Park blijft een privé-beloning. Uitzondering op verzoek van Mark (27 dec 2026): het losse spel `koekjes.html` heeft een openbaar scorebord per niveau. Meedoen is een keuze en gaat met een voornaam of bijnaam van hoogstens 8 letters (scheldwoorden geweerd) of een verzonnen naam. Geldt niet voor oefenen, toetsen of het park.
 - **Het spel moet leren VOEDEN, niet vervangen.** Beloningen (login-bonus, parkopbrengst) bij voorkeur achter het dagdoel; bewaak de `park_*`- en `econ_*`-trechters en stuur bij als het park leertijd opeet.
 - **Game ↔ leer blijven visueel gescheiden** (design-system): het park is de beloning, niet het leerscherm zelf.
 
