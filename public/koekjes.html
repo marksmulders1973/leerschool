@@ -50,32 +50,37 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-
 header{display:flex;justify-content:space-between;align-items:end;gap:10px}
 h1{flex:none;font-size:clamp(22px,6.4vw,38px)}
 #info{text-align:right;font-size:14px;line-height:1.25}#info b{display:block}
-#levels{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}
+#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:10px 0}
 </style>
 <header><h1>Wie steelt<br>de koekjes?</h1><div id="info"></div></header>
 <div id="levels" role="group" aria-label="Niveau"></div>
 
 <style>
 #wrap{position:relative;aspect-ratio:1;border:4px solid #17130a;border-radius:6px;overflow:hidden;background:#fff;color:#17130a}
+#wrap{container-type:inline-size}
 #board{display:grid;position:absolute;inset:0}
 #walls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .cell{position:relative;border:0;padding:0;border-radius:0;box-shadow:inset 0 0 0 .5px #17130a55;overflow:hidden}
 .cell:focus-visible{outline-offset:-4px}
 .cell>svg{position:absolute;inset:0;width:100%;height:100%}
-.cell .who{inset:7%;width:86%;height:86%}
+.cell .who{inset:0 10% auto;width:80%;height:80%}
+.naam{position:absolute;inset:auto 0 0;background:#17130a;color:#fff;font-weight:700;font-size:clamp(9px,calc(21cqw/var(--n)),17px);line-height:1.3;text-align:center;white-space:nowrap}
+.cell.sel .naam{background:#b3132b}
 .cell.dim::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#17130a4d 0 2px,#0000 2px 8px)}
 .cell.sel{box-shadow:inset 0 0 0 4px #b3132b}
 .cell.hint{animation:pop .5s}
 @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.1)}}
+#wijs{width:100%;margin-top:10px;background:#b3132b;color:#fff;font-size:17px;min-height:52px}#wijs[hidden]{display:none}
 .notes{position:absolute;inset:auto 2px 2px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}
 .notes i{font:700 13px/15px "Work Sans",sans-serif;background:#17130a;color:#fff;border-radius:3px;width:14px}
 .notes i.on{background:#b3132b}
 </style>
 <div id="wrap"><div id="board"></div><svg id="walls" aria-hidden="true"></svg></div>
+<button class="btn" id="wijs" hidden>Alles staat goed. Wijs de dief aan</button>
 
 <style>
 #people{display:grid;gap:4px;margin-top:10px}
-.p{border:2px solid #0000;border-radius:8px;background:none;padding:2px 0;font-size:13px}
+.p{border:2px solid #0000;border-radius:8px;background:none;padding:2px 0;font-size:clamp(11px,3.2vw,13px)}
 .p svg{display:block;width:min(100%,56px);margin:auto}
 .p.on{background:var(--card);border-color:var(--line)}
 .p.done svg{opacity:.4}.p.done span{text-decoration:line-through}
@@ -147,6 +152,9 @@ details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
 #end svg{width:64px;display:block;margin:auto}#end .big svg{width:130px}
 #end .go{background:#17130a;color:#f7c928;width:100%;margin-top:10px}
 #end p{margin:6px 0 12px}
+#end .klaar{background:#0b5c2e;color:#fff;border-radius:8px;padding:10px;font-weight:700;font-size:20px}#end .klaar small{display:block;font-size:14px;font-weight:400}
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:val 2.4s ease-in both}
+@keyframes val{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
 <div id="end" role="dialog" aria-modal="true" aria-labelledby="endh" hidden><div id="endbox"></div></div>
 </main>
@@ -168,7 +176,8 @@ const T=[
 const WALK={stoel:1,kleed:1};
 const LV=[{n:'Makkelijk',N:5,K:4,w:{room:5,on:4,beside:4,row:3,col:3,edge:1,above:1,left:1,same:1,alone:1}},
  {n:'Gemiddeld',N:6,K:5,w:{room:3,on:3,beside:5,row:1,col:1,edge:1,above:2,left:2,above1:2,left1:2,same:2,alone:2,notroom:1}},
- {n:'Moeilijk',N:7,K:6,w:{room:1,on:2,beside:4,edge:2,above:3,left:3,above1:3,left1:3,same:3,alone:3,notroom:2}}];
+ {n:'Moeilijk',N:7,K:6,w:{room:1,on:2,beside:4,edge:2,above:3,left:3,above1:3,left1:3,same:3,alone:3,notroom:2}},
+ {n:'Speurneus',N:7,K:6,m:2,w:{or:4,nor:2,both:5,row2:4,col2:4,notbeside:1,above1:1,left1:1,beside:1,same:2,alone:2,edge:1}}];
 function rng(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function shuffle(a,R){for(let i=a.length-1;i>0;i--){const j=R()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
 function nb(c,N){const r=c/N|0,k=c%N,o=[];if(r)o.push(c-N);if(r<N-1)o.push(c+N);if(k)o.push(c-1);if(k<N-1)o.push(c+1);return o}
@@ -179,8 +188,10 @@ function test(q,z,a,b){const N=z.N,r=a/N|0,c=a%N,R=b/N|0,C=b%N;switch(q.t){
  case'row':return r===q.v;case'col':return c===q.v;case'edge':return(!r||!c||r===N-1||c===N-1)===q.v;
  case'above':return q.d<0?r<R:r>R;case'left':return q.d<0?c<C:c>C;
  case'above1':return r===R+q.d;case'left1':return c===C+q.d;
+ case'or':return z.room[a]===q.v||z.room[a]===q.u;case'nor':return z.room[a]!==q.v&&z.room[a]!==q.u;case'notbeside':return!nb(a,N).some(x=>z.room[x]===z.room[a]&&z.obj[x]===q.v);
+ case'both':return(q.d<0?r<R:r>R)&&(q.e<0?c<C:c>C);case'row2':return Math.abs(r-R)===2;case'col2':return Math.abs(c-C)===2;
  case'same':return z.room[a]===z.room[b];case'alone':return z.room[a]!==z.room[b]}}
-const UN={room:1,notroom:1,on:1,beside:1,row:1,col:1,edge:1};
+const UN={room:1,notroom:1,on:1,beside:1,row:1,col:1,edge:1,or:1,nor:1,notbeside:1};
 // Pure logic, no guessing. Returns candidate lists; solved when each has one cell.
 function solve(z,cl,fixed,watch){const N=z.N,V=N-1,D=[];
  for(let i=0;i<N;i++){D[i]=[];for(let c=0;c<N*N;c++)if(!z.obj[c]||WALK[z.obj[c]])if(cl[i].every(q=>!UN[q.t]||test(q,z,c)))D[i].push(c);if(fixed&&fixed[i]!=null)D[i]=[fixed[i]]}
@@ -212,14 +223,17 @@ function make(lv,no){const L=LV[lv],N=L.N,V=N-1,R=rng(lv*1000003+no*7919+17);
   for(let i=0;i<V;i++){const a=cells[i],add=(t,x)=>{const q={i,t,...x};if(L.w[t]&&(t==='alone'?cells.every((b,j)=>j===i||test(q,z,a,b)):test(q,z,a,cells[q.o])))pool.push([Math.pow(R(),1/L.w[t]),q])};
    for(let k=0;k<L.K;k++){add('room',{v:k});if(R()<.4)add('notroom',{v:k})}
    for(const o of theme.o){if(WALK[o])add('on',{v:o});add('beside',{v:o})}
+   if(L.w.or)for(let k=0;k<L.K;k++)for(let u=k+1;u<L.K;u++){add('or',{v:k,u});if(R()<.3)add('nor',{v:k,u})}
+   if(L.w.notbeside)for(const o of theme.o)if(z.obj.includes(o))add('notbeside',{v:o});
+   if(L.w.both)for(let o=0;o<N;o++)if(o!==i){for(const d of[-1,1])for(const e of[-1,1])add('both',{o,d,e});add('row2',{o});add('col2',{o})}
    for(let k=0;k<N;k++){add('row',{v:k});add('col',{v:k})}add('edge',{v:true});add('edge',{v:false});add('alone',{});
    for(let o=0;o<N;o++)if(o!==i){for(const d of[-1,1])for(const t of['above','left','above1','left1'])add(t,{o,d});if(o!==V)add('same',{o})}}
   pool.sort((a,b)=>b[0]-a[0]);
   const cl=Array.from({length:N},()=>[]);for(const[,q]of pool)if(!cl[q.i].length)cl[q.i].push(q);
   if(cl.slice(0,V).some(x=>!x.length))continue;
   let D=solve(z,cl),g=0;
-  while(!solved(D)&&g++<V){const s=D.reduce((a,d)=>a+d.length,0);let hit=0;
-   for(const[,q]of pool)if(cl[q.i].length<2&&!cl[q.i].some(x=>x.t===q.t)){cl[q.i].push(q);const E=solve(z,cl);if(E.reduce((a,d)=>a+d.length,0)<s){D=E;hit=1;break}cl[q.i].pop()}
+  while(!solved(D)&&g++<V*(L.m||1)){const s=D.reduce((a,d)=>a+d.length,0);let hit=0;
+   for(const[,q]of pool)if(cl[q.i].length<(L.m?3:2)&&!cl[q.i].some(x=>x.t===q.t)){cl[q.i].push(q);const E=solve(z,cl);if(E.reduce((a,d)=>a+d.length,0)<s){D=E;hit=1;break}cl[q.i].pop()}
    if(!hit)break}
   if(!solved(D))continue;
   for(let i=0;i<V;i++)for(let k=cl[i].length-1;k>=0&&cl[i].length>1;k--){const q=cl[i].splice(k,1)[0];if(!solved(solve(z,cl)))cl[i].splice(k,0,q)}
@@ -236,6 +250,10 @@ function say(z,i){if(i===z.N-1)return'Hier zaten de koekjes in. Alleen de dief w
  case'edge':return q.v?`${P} was langs de buitenrand van de plattegrond.`:`${P} was niet langs de buitenrand van de plattegrond.`;
  case'above':return`${P} was in een ${q.d<0?'hogere':'lagere'} rij dan ${o}.`;case'left':return`${P} was in een kolom verder naar ${q.d<0?'links':'rechts'} dan ${o}.`;
  case'above1':return`${P} was precies één rij ${q.d<0?'boven':'onder'} ${o}.`;case'left1':return`${P} was precies één kolom ${q.d<0?'links':'rechts'} van ${o}.`;
+ case'or':return`${P} was ${z.names[q.v][1]} of ${z.names[q.u][1]}.`;case'nor':return`${P} was niet ${z.names[q.v][1]} en ook niet ${z.names[q.u][1]}.`;
+ case'notbeside':return`Er was geen ${q.v} naast ${P==='Zij'?'haar':'hem'}.`;
+ case'both':return`${P} was in een ${q.d<0?'hogere':'lagere'} rij dan ${o} en ook verder naar ${q.e<0?'links':'rechts'}.`;
+ case'row2':return`Tussen de rij van ${o} en ${P==='Zij'?'haar':'zijn'} eigen rij zat precies één andere rij.`;case'col2':return`Tussen de kolom van ${o} en ${P==='Zij'?'haar':'zijn'} eigen kolom zat precies één andere kolom.`;
  case'same':return`${P} was in dezelfde ruimte als ${o}.`;case'alone':return`${P} was helemaal alleen in een ruimte, ook zonder de koekjestrommel.`}}).join(' ')}
 /*END*/
 {
@@ -257,8 +275,8 @@ function face(p){if(p.s==='jar')return JARSVG;const H=p.h,hair={long:`<path d="M
  const top={long:`<path d="M31 42Q34 22 56 24q14 4 13 18-18-2-22-12-4 10-16 12z" fill="${H}"/>`,bun:`<path d="M30 40q4-18 20-18t20 18q-20-14-40 0z" fill="${H}"/>`,bob:`<path d="M31 42q0-20 19-20t19 20z" fill="${H}"/>`,beard:`<path d="M31 38q2-17 19-17t19 17q-18-8-38 0z" fill="${H}"/><path d="M31 48q2 6 6 6 13-6 26 0 4 0 6-6 2 24-19 24T31 48z" fill="${H}"/>`,cap:`<path d="M27 36q2-24 24-24t22 24z" fill="#3f5fa8"/><path d="M24 34h56q4 6-4 7H24z" fill="#28407a"/>`,curls:`<path d="M31 38q19-14 38 0-4-16-19-16T31 38z" fill="${H}"/>`}[p.s];
  const eye=`<circle cx="42" cy="47" r="3" fill="#17130a"/><circle cx="58" cy="47" r="3" fill="#17130a"/><path d="M43 60q7 5 14 0" stroke="${p.s==='beard'?'#f7ddc8':'#7a1f1f'}" stroke-width="3" fill="none"/>`;
  return`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/>${hair}<path d="M16 86q6-20 34-20t34 20q-14 11-34 11T16 86z" fill="${p.c}"/><path d="M43 60h14v12q-7 6-14 0z" fill="${p.k}"/><path d="M31 40q0-18 19-18t19 18q0 28-19 28T31 40z" fill="${p.k}"/>${top}${eye}</svg>`}
-const KEY='moordkamer1';let S={lv:0,no:[1,1,1],won:0,seen:0};
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.no)S={...S,...x}}catch(e){}
+const KEY='moordkamer1';let S={lv:0,no:[1,1,1,1],won:0,seen:0};
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.no)S={...S,...x};while(S.no.length<LV.length)S.no.push(1)}catch(e){}
 let z,sel=0,note=false,hist=[],flash=-1;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fresh=()=>{S.pos=Array(LV[S.lv].N).fill(null);S.notes={}};
@@ -273,20 +291,21 @@ function walls(){const N=z.N,W=N*100,f=N*3.6;let d='',t='';
 function draw(){const N=z.N;
  $('info').innerHTML=`<b>Zaak ${S.no[S.lv]}</b>${z.theme.t}`;
  $('levels').innerHTML=LV.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===S.lv}">${l.n}</button>`).join('');
- const b=$('board');b.style.gridTemplate=`repeat(${N},minmax(0,1fr))/repeat(${N},minmax(0,1fr))`;
+ const b=$('board');b.style.setProperty('--n',N);b.style.gridTemplate=`repeat(${N},minmax(0,1fr))/repeat(${N},minmax(0,1fr))`;
  b.innerHTML=z.room.map((r,c)=>{const i=S.pos.indexOf(c),free=!z.obj[c]||WALK[z.obj[c]],dim=free&&i<0&&S.pos.some((p,j)=>p!=null&&j!==sel&&((p/N|0)===(c/N|0)||p%N===c%N)),ns=i<0?(S.notes[c]||[]):[];
-  return`<button class="cell${dim?' dim':''}${i>=0&&i===sel?' sel':''}${flash===c?' hint':''}" data-c="${c}" style="background:${COL[r]}" aria-label="Rij ${(c/N|0)+1}, kolom ${c%N+1}, ${z.names[r][0]}${z.obj[c]?', '+z.obj[c]:''}${i>=0?', '+nm(i):''}">${z.obj[c]?`<svg viewBox="-10 -14 120 120" aria-hidden="true">${OBJ[z.obj[c]]}</svg>`:''}${i>=0?face(who(z,i)):''}${ns.length?`<span class="notes">${ns.map(k=>`<i class="${k===sel?'on':''}">${who(z,k).n[0]}</i>`).join('')}</span>`:''}</button>`}).join('');
+  return`<button class="cell${dim?' dim':''}${i>=0&&i===sel?' sel':''}${flash===c?' hint':''}" data-c="${c}" style="background:${COL[r]}" aria-label="Rij ${(c/N|0)+1}, kolom ${c%N+1}, ${z.names[r][0]}${z.obj[c]?', '+z.obj[c]:''}${i>=0?', '+nm(i):''}">${z.obj[c]?`<svg viewBox="-10 -14 120 120" aria-hidden="true">${OBJ[z.obj[c]]}</svg>`:''}${i>=0?face(who(z,i))+`<span class="naam">${who(z,i).n}</span>`:''}${ns.length?`<span class="notes">${ns.map(k=>`<i class="${k===sel?'on':''}">${who(z,k).n[0]}</i>`).join('')}</span>`:''}</button>`}).join('');
  flash=-1;
  const ids=[...Array(N).keys()];
  $('people').style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
  $('people').innerHTML=ids.map(i=>`<button class="p${i===sel?' on':''}${S.pos[i]!=null?' done':''}" data-p="${i}" aria-pressed="${i===sel}">${face(who(z,i))}<span>${who(z,i).n}</span></button>`).join('');
  $('clue').innerHTML=`<b>${nm(sel)}</b><br>${say(z,sel)}`;
  $('all').innerHTML=ids.map(i=>`<li><button data-p="${i}" class="${S.pos[i]!=null?'done':''}">${face(who(z,i))}<span><b>${nm(i)}.</b> ${say(z,i)}</span></button></li>`).join('');
- $('note').setAttribute('aria-pressed',note);$('undo').disabled=!hist.length}
+ $('note').setAttribute('aria-pressed',note);$('undo').disabled=!hist.length;$('wijs').hidden=!S.pos.every((c,i)=>c===z.sol[i])}
 function check(){if(S.pos.some(x=>x==null))return;const bad=S.pos.filter((c,i)=>c!==z.sol[i]).length;
  if(bad)say2(`Er ${bad===1?'staat':'staan'} er nog ${bad} verkeerd.`);else accuse()}
-function accuse(m){$('end').hidden=false;$('endbox').innerHTML=`<h2 id="endh">Wie is de koekjesdief?</h2><p>${m||'Alles staat goed. Wie was alleen met de koekjestrommel?'}</p><div id="sus">${PEOPLE.slice(0,z.N-1).map((p,i)=>`<button class="btn" data-a="${i}">${face(p)}${p.n}</button>`).join('')}</div><button class="btn go" data-x="1">Kijk nog eens naar de plattegrond</button>`;$('endbox').querySelector('button').focus()}
-function win(){const k=PEOPLE[z.killer];S.won++;S.no[S.lv]++;fresh();save();$('endbox').innerHTML=`<div class="big">${face(k)}</div><h2 id="endh">${k.n} pikte de koekjes</h2><p>${k.n} was alleen met de trommel ${z.names[z.room[z.sol[z.killer]]][1]}. Je hebt nu ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</p><button class="btn go" data-n="1">Volgende zaak</button>${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`;$('endbox').querySelector('button').focus()}
+function accuse(m){$('end').hidden=false;$('endbox').innerHTML=`<h2 id="endh">Wie is de koekjesdief?</h2><p>${m||'Alles staat goed. Nog één stap: tik op degene die alleen was met de koekjestrommel.'}</p><div id="sus">${PEOPLE.slice(0,z.N-1).map((p,i)=>`<button class="btn" data-a="${i}">${face(p)}${p.n}</button>`).join('')}</div><button class="btn go" data-x="1">Kijk nog eens naar de plattegrond</button>`;$('endbox').querySelector('button').focus()}
+function win(){const k=PEOPLE[z.killer],no=S.no[S.lv],lv=S.lv,op=no%3===0&&LV[lv+1];S.won++;S.no[lv]++;fresh();save();say2('');
+ $('endbox').innerHTML=`<div class="conf" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b3132b','#0b5c2e','#0b57d0','#fff6d6','#d9622b'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join('')}</div><h2 id="endh">Hoera! Koekjesdief gevonden</h2><div class="big">${face(k)}</div><p><b>Het was ${k.n}!</b><br>${k.n} was alleen met de trommel ${z.names[z.room[z.sol[z.killer]]][1]}.</p><p class="klaar">Zaak ${no} opgelost<small>Niveau ${LV[lv].n}. In totaal ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</small></p><button class="btn go" data-n="1">Volgende zaak</button>${op?`<button class="btn go" data-l="${lv+1}">Probeer niveau ${op.n}</button>`:''}${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`;$('endbox').scrollTop=0;$('endbox').querySelector('[data-n]').focus({preventScroll:true})}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.c!=null){const c=+d.c,N=z.N,i=S.pos.indexOf(c);
   if(z.obj[c]&&!WALK[z.obj[c]])return say2(`Hier staat een ${z.obj[c]}. Daar past niemand.`);
@@ -297,9 +316,10 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
    if(j>=0)return say2(`${nm(j)} staat al in deze ${(S.pos[j]/N|0)===(c/N|0)?'rij':'kolom'}.`);snap();S.pos[sel]=c;say2('')}
   save();draw();if(!note)check()}
  else if(d.p!=null){sel=+d.p;draw();if(b.closest('#all'))$('levels').scrollIntoView({block:'start'})}
- else if(d.l!=null){if(+d.l!==S.lv){S.lv=+d.l;load(true)}}
+ else if(d.l!=null){if(+d.l!==S.lv){S.lv=+d.l;load(true);if(b.closest('#end'))scrollTo(0,0)}}
  else if(d.a!=null){+d.a===z.killer?win():accuse(`${PEOPLE[+d.a].n} was niet alleen met de trommel. Probeer het nog eens.`)}
- else if(d.x)$('end').hidden=true;
+ else if(d.x){$('end').hidden=true;say2('Klaar met kijken? Tik op de rode knop en wijs de dief aan.')}
+ else if(b.id==='wijs')accuse();
  else if(d.n){load(true);scrollTo(0,0)}
  else if(b.id==='note'){note=!note;say2(note?'Notitie aan: tik op vakjes voor een letter.':'');draw()}
  else if(b.id==='undo'&&hist.length){[S.pos,S.notes]=JSON.parse(hist.pop());say2('');save();draw()}
