@@ -25,7 +25,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Work Sans",system-ui,sans-serif;overflow-x:clip}
-main{max-width:560px;margin:auto;padding:12px 16px 40px}
+main{max-width:640px;margin:auto;padding:12px 16px 40px}
 h1,h2{font-family:"Bowlby One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 button{font:600 15px/1.2 "Work Sans",system-ui,sans-serif;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -40,22 +40,29 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-
 <main>
 <!-- Leerkwartier: balk bovenaan. Vanuit de app (?van=app) gaat hij terug naar Spelletje en valt de reclame weg. -->
 <style>
-#lk{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;font-size:14px;text-decoration:none}
+#top{display:flex;align-items:center;gap:6px}
+#lk{display:inline-flex;align-items:center;min-height:44px;color:inherit;font-weight:700;font-size:14px;text-decoration:none;margin-right:auto}
 #lk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#top .btn{font-size:14px;padding:4px 10px}
 .vanapp .ad{display:none}
+@media(max-width:520px){#lk span{display:none}}
 </style>
-<a id="lk" href="/?utm_source=koekjes&amp;utm_medium=spel">leerkwartier.app: een kwartier per dag leren</a>
-<script>if(/[?&]van=app/.test(location.search)){document.documentElement.classList.add('vanapp');var lk=document.getElementById('lk');lk.href='/spelletje';lk.textContent='← Terug naar Leerkwartier'}</script>
+<div id="top"><a id="lk" href="/?utm_source=koekjes&amp;utm_medium=spel">leerkwartier.app<span>: een kwartier per dag leren</span></a>
+<button class="btn" id="help" type="button">Uitleg</button><button class="btn" id="boek" type="button">Speurboek</button></div>
+<script>if(/[?&]van=app/.test(location.search)){document.documentElement.classList.add('vanapp');var lk=document.getElementById('lk');lk.href='/spelletje';lk.textContent='← Leerkwartier'}</script>
 <style>
-header{display:flex;justify-content:space-between;align-items:end;gap:10px}
-h1{flex:none;font-size:clamp(22px,6.4vw,38px)}
+header{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:4px}
+h1{flex:none;font-size:clamp(22px,6.4vw,36px)}
 #info{text-align:right;font-size:14px;line-height:1.25}#info b{display:block}
-#levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:6px;margin:10px 0}
+#levels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
+@media(max-width:520px){header{margin-top:0}#levels{margin:7px 0}}
+#levels .btn{padding:4px 2px;font-size:clamp(11px,3.3vw,15px)}
 </style>
-<header><h1>Wie steelt<br>de koekjes?</h1><div id="info"></div></header>
+<header><h1 id="titel">Wie steelt<br>de koekjes?</h1><div id="info"></div></header>
 <div id="levels" role="group" aria-label="Niveau"></div>
 
 <style>
+@media(min-width:900px){main{max-width:1120px}#spel{display:grid;grid-template-columns:min(56%,max(420px,calc(100dvh - 235px))) minmax(0,1fr);gap:28px;align-items:start}#rechts>#people{margin-top:0}}
 #wrap{position:relative;aspect-ratio:1;border:4px solid #17130a;border-radius:6px;overflow:hidden;background:#fff;color:#17130a}
 #wrap{container-type:inline-size}
 #board{display:grid;position:absolute;inset:0}
@@ -64,6 +71,7 @@ h1{flex:none;font-size:clamp(22px,6.4vw,38px)}
 .cell:focus-visible{outline-offset:-4px}
 .cell>svg{position:absolute;inset:0;width:100%;height:100%}
 .cell .who{inset:0 10% auto;width:80%;height:80%}
+.cell.lab .who{inset:calc(var(--n)*4.68% + 4%) 10% auto;width:80%;height:calc(74% - var(--n)*4.68%)}
 .naam{position:absolute;inset:auto 0 0;background:#17130a;color:#fff;font-weight:700;font-size:clamp(9px,calc(21cqw/var(--n)),17px);line-height:1.3;text-align:center;white-space:nowrap}
 .cell.sel .naam{background:#b3132b}
 .cell.dim::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(45deg,#17130a4d 0 2px,#0000 2px 8px)}
@@ -74,52 +82,53 @@ h1{flex:none;font-size:clamp(22px,6.4vw,38px)}
 .notes{position:absolute;inset:auto 2px 2px;display:flex;flex-wrap:wrap;gap:1px;justify-content:center}
 .notes i{font:700 13px/15px "Work Sans",sans-serif;background:#17130a;color:#fff;border-radius:3px;width:14px}
 .notes i.on{background:#b3132b}
+#msg{min-height:24px;margin:8px 0 0;font-weight:600}
 </style>
+<div id="spel"><div id="links">
 <div id="wrap"><div id="board"></div><svg id="walls" aria-hidden="true"></svg></div>
 <button class="btn" id="wijs" hidden>Alles staat goed. Wijs de dief aan</button>
+<p id="msg" role="status"></p>
+</div><div id="rechts">
 
 <style>
-#people{display:grid;gap:4px;margin-top:10px}
+#people{display:grid;gap:4px;margin-top:6px}
 .p{border:2px solid #0000;border-radius:8px;background:none;padding:2px 0;font-size:clamp(11px,3.2vw,13px)}
 .p svg{display:block;width:min(100%,56px);margin:auto}
 .p.on{background:var(--card);border-color:var(--line)}
 .p.done svg{opacity:.4}.p.done span{text-decoration:line-through}
+.p.tip{border-color:var(--red);border-style:dashed}.p.tip svg{opacity:1}
 #clue{background:var(--card);border:2px solid var(--line);border-radius:8px;padding:10px 12px;margin:6px 0 8px;min-height:70px}
-#clue b{color:var(--red)}
-#tools{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
-#tools .btn{font-size:14px;padding:4px}
-#msg{min-height:24px;margin:8px 0;font-weight:600}
+@media(max-width:520px){.p svg{width:min(100%,46px)}#clue{padding:7px 10px;min-height:62px}#people{margin-top:4px}}
+#clue b{color:var(--red)}#clue p{margin:0}#clue p+p{margin-top:6px}
+#tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+#tools .btn{font-size:clamp(12px,3.6vw,15px);padding:4px 2px}
 </style>
 <div id="people"></div>
 <div id="clue"></div>
 <div id="tools">
+<button class="btn" id="kruis" aria-pressed="false">Kruisje</button>
 <button class="btn" id="note" aria-pressed="false">Notitie</button>
 <button class="btn" id="undo">Terug</button>
-<button class="btn" id="hint">Hint</button>
 <button class="btn" id="clear">Wissen</button>
+<button class="btn" id="hint">Hint</button>
 </div>
-<p id="msg" role="status"></p>
 
 <style>
 h2{font-size:22px;margin:18px 0 8px}
 #all{list-style:none;margin:0;padding:0}
 #all button{display:grid;grid-template-columns:44px 1fr;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;border-top:2px solid var(--line);padding:8px 0;font-weight:400;font-size:16px;line-height:1.35}
 #all .done{opacity:.55}
-details{border-top:2px solid var(--line);margin-top:8px;padding-top:8px}
-summary{font-weight:700;min-height:44px;display:flex;align-items:center;cursor:pointer}
-details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
-#skip{margin-top:18px;width:100%}
+#skip{margin-top:10px;width:100%}
 </style>
 <h2>Alle aanwijzingen</h2>
 <ul id="all"></ul>
-<details id="rules" open><summary>Zo werkt het</summary><ul>
-<li>Zet iedereen en de koekjestrommel op de plattegrond. In elke rij en elke kolom staat er precies één.</li>
-<li>Op een stoel of kleed mag je iemand of de trommel zetten. Andere voorwerpen zijn bezet.</li>
-<li>“Naast” betekent direct links, rechts, boven of onder, in dezelfde ruimte.</li>
-<li>De dief is de enige die in dezelfde ruimte is als de koekjestrommel.</li>
-<li>Tik op een persoon of de trommel en daarna op een vakje. Nog eens tikken haalt die weer weg. Met Notitie zet je alleen een letter neer.</li>
-</ul></details>
 <button class="btn" id="skip">Andere zaak</button>
+</div></div>
+<div id="uitleg" hidden><ul class="stap">
+<li><span data-t="0"></span><div><b>Zet iedereen neer</b>Tik op een persoon en daarna op een vakje. De aanwijzing vertelt waar die was. In elke rij en elke kolom staat er precies één. De buit telt mee.</div></li>
+<li><span data-t="1"></span><div><b>Kijk waar het mag</b>Op een stoel of een kleed is plaats. Andere voorwerpen zijn bezet. “Naast” is direct links, rechts, boven of onder, in dezelfde ruimte.</div></li>
+<li><span data-t="2"></span><div><b>Vang de dief</b>De dief is de enige die in dezelfde ruimte is als de buit.</div></li>
+</ul><p>Weet je zeker dat een vakje niet kan? Zet er een <b>Kruisje</b> in. Met <b>Notitie</b> onthoud je wie er misschien staat. Een <b>Hint</b> vertelt eerst waar je op moet letten. Pas bij de tweede tik zet hij iemand neer.</p></div>
 <style>
 .ad{display:block;margin-top:18px;padding:14px;border-radius:10px;background:#0b5c2e;color:#fff;text-decoration:none;text-align:left;font-size:15px;line-height:1.4}
 .ad small{display:block;font-size:13px}.ad b{display:block;font-size:18px;margin:2px 0}.ad u{display:block;margin-top:6px;font-weight:700}
@@ -131,8 +140,8 @@ details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
 #deel{margin-top:18px}#deel h2{margin-top:0}
 .deelrij{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
 .deelrij .btn{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none;color:inherit;font-weight:600;font-size:15px}
-#wrap~#deel .fb,#end .deelrij .fb{background:#0b57d0;color:#fff;border-color:#17130a}
-#wrap~#deel .wa,#end .deelrij .wa{background:#0b5c2e;color:#fff;border-color:#17130a}
+#deel .fb{background:#0b57d0;color:#fff;border-color:#17130a}
+#deel .wa,#end .deelrij .wa{background:#0b5c2e;color:#fff;border-color:#17130a}
 #end .deelrij{margin-top:10px}
 .deelrij a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 </style>
@@ -145,14 +154,21 @@ details ul{padding-left:20px;margin:0}details li{margin-bottom:6px}
 <style>
 #end{position:fixed;inset:0;background:#17130acc;display:grid;place-items:center;padding:16px;z-index:5}
 #end[hidden]{display:none}
-#end>div{background:#f7c928;color:#17130a;border:4px solid #17130a;border-radius:10px;padding:20px;width:100%;max-width:400px;text-align:center;max-height:100%;overflow:auto}
-#end h2{font-size:30px;margin:0 0 8px}
+#end>div{background:#f7c928;color:#17130a;border:4px solid #17130a;border-radius:10px;padding:20px;width:100%;max-width:420px;text-align:center;max-height:calc(100dvh - 32px);overflow:auto}
+#end h2{font-size:28px;margin:0 0 8px}
 #sus{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 #end .btn{background:#fff6d6;border-color:#17130a}
-#end svg{width:64px;display:block;margin:auto}#end .big svg{width:130px}
+#end svg{width:64px;display:block;margin:auto}#end .big{display:flex;justify-content:center}#end .big svg{width:120px;margin:0}#end .big svg+svg{width:72px;align-self:end;margin-left:-16px}
 #end .go{background:#17130a;color:#f7c928;width:100%;margin-top:10px}
 #end p{margin:6px 0 12px}
 #end .klaar{background:#0b5c2e;color:#fff;border-radius:8px;padding:10px;font-weight:700;font-size:20px}#end .klaar small{display:block;font-size:14px;font-weight:400}
+#end .st{display:flex;justify-content:center;gap:4px;margin:6px 0}#end .st svg{width:42px;margin:0}
+#end .rang{font-weight:700;border:3px solid #17130a;border-radius:8px;padding:8px;background:#fff6d6}
+#end .stap{list-style:none;margin:0;padding:0;text-align:left}#end .stap li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin:10px 0;line-height:1.35}#end .stap div b{display:block}#end .stap svg{width:52px}
+#end .uit>p{text-align:left;font-size:15px}
+.meter{height:14px;border:2px solid #17130a;border-radius:8px;background:#fff6d6;overflow:hidden}.meter i{display:block;height:100%;background:#0b5c2e}
+.buit{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0;font-size:13px;font-weight:600}#end .buit svg{width:min(100%,56px)}#end .buit .nul svg{opacity:.3}
+#end table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}#end td,#end th{border-top:2px solid #17130a;padding:7px 4px}#end td+td,#end th+th{text-align:right}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:val 2.4s ease-in both}
 @keyframes val{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -167,7 +183,12 @@ const PEOPLE=[
  {n:'Dirk',p:'Hij',k:'#f3d2b8',h:'#b9b4aa',s:'cap',c:'#3f5fa8'},
  {n:'Esra',p:'Zij',k:'#d79f74',h:'#4a2a6b',s:'bob',c:'#5c8f2f'},
  {n:'Faas',p:'Hij',k:'#7a4a2c',h:'#17130a',s:'curls',c:'#e0a51b'}];
-const JAR={n:'Koekjes',f:'De koekjestrommel',s:'jar'};
+// De buit wisselt per zaak; de puzzel eronder verandert er niet door.
+const LOOT=[{n:'Koekjes',f:'De koekjestrommel',o:'de koekjestrommel',wat:'de koekjes',dief:'Koekjesdief',zin:'Hier zaten de koekjes in.'},
+ {n:'Goud',f:'De pot met goud',o:'de pot met goud',wat:'het goud',dief:'Gouddief',zin:'Deze pot werd gestolen.'},
+ {n:'Appels',f:'De appelmand',o:'de appelmand',wat:'de appels',dief:'Appeldief',zin:'Hier zaten de appels in.'},
+ {n:'Taart',f:'De taart',o:'de taart',wat:'de taart',dief:'Taartdief',zin:'Deze taart werd gestolen.'},
+ {n:'Kroon',f:'De kroon',o:'de kroon',wat:'de kroon',dief:'Kroondief',zin:'Deze kroon werd gestolen.'}].map((l,i)=>({...l,s:'buit',i}));
 const T=[
  {t:'Het ingesneeuwde chalet',r:[['Keuken','in de keuken'],['Serre','in de serre'],['Slaapkamer','in de slaapkamer'],['Skihok','in het skihok'],['Kelder','in de kelder'],['Salon','in de salon']],o:['stoel','kleed','kerstboom','haard','tafel']},
  {t:'Camping De Kruimel',r:[['Kantine','in de kantine'],['Tentveld','op het tentveld'],['Strandje','op het strandje'],['Receptie','in de receptie'],['Speeltuin','in de speeltuin'],['Bosrand','aan de bosrand']],o:['stoel','kleed','plant','vuurkorf','tafel']},
@@ -208,9 +229,11 @@ function solve(z,cl,fixed,watch){const N=z.N,V=N-1,D=[];
   if(watch&&watch(D))return D}
  return D}
 const solved=D=>D.every(d=>d.length===1);
-function make(lv,no){const L=LV[lv],N=L.N,V=N-1,R=rng(lv*1000003+no*7919+17);
+// Startpunten van Moeilijk: vooraf uitgerekend, zodat een zaak direct opent (zoeken duurde tot 1,5 seconde).
+const START='1673wa1 433oss 1xwpb9u 1a9lu0w ub152f 1qrakwq 180ob5b ktegue 1l4rdnl l2rh4k 1ezb8im 6w68vw b4qr2w 6bftlc 1p5i0kx 1vffubx 1q7zawi 1hrdljt oox25l dszqbb 4d1z4b myh6gr cxi3se 1h53lu9 3tcxnn 1577cdb h5zqpl 1vnieyb 1xyx68y 16q5l93 1c2el2 u52oqg 127l5p5 1c5ck0o 1kv6js0 ihagzl 1tcrdt8 xspqn 1ah48sw s3gv5h eaemq 1bsf1el apuqf1 k0p7yh 1s1wimy ins1zl 1sunr4k 1g9kj8o 15zymbc 1ro3e7c q13or9 1d7ezn8 7k73r3 10qmw4o 1xmnsxy ut2tp6 bjdyop 1mvg8c9 4cmnjp yr4pma 12o0l0a 1l4ktrb h6q4x2 13g54us 14k9qvv 137rk09 1gipw1n 1n6cyag 1ahwbia 1tp1fwj 16aeus8 6a47i6 1b9ygy5 1sz3f0b d5yrty 11h4770 un1v6a 5vs6kq 1bl0qh7 14twy1x qd4uiu 1urb3ls 1rgucye 1u0jxm7 1yu3bf3 m3pld 6whhmq 1qztwdz o8pr0s 1vhuw9b wmalb2 1wr06kk 16ctqva 1vjkk1r 1lw5zzo 1260x6i 16e5qzk 1itzbxv 16qpu49 1o6l2k8 1r6s7wo 1dgiav2 11jp7ia b34n36 1iouvi9 ki62b4 mkp6tf 85ugmp vesjil qtrqy8 1rrk02x fpsahp x2tv36 xl8k2g 140bckw hoa1ic 16i2sa2 1inlr9i rojowx xa0w7n 1mk6h6c mgnery gpqwbq z5vzvi exuzb 14k90gm 1b4pox0 mbx4ci riwtgp k1ww7x 19m9fnc 1j6gv5f 1k4pgz5 1fh54rb mhu6oj 1rv3jt5 ehfxfv ah15wc 1na4gco uekfl2 m0ruw6 1860n27 159jabx 1hcg5rf 7xwtt8 1poqvzz 149ezey wnhj25 13y5k4q hvfflb 19h9h9k j3ojff 1thryzp o1d3hb 15o4bd7 ignuhz akgzsz 1l2pu1u 1c995zp 1lr9rs8 10uxvxn 6thqqm a1muv6 1sbtxmp 1anc1aa 4n0ykb vivhtc bmpsya 3qwhab 9l88du 1ecdri7 16b27y6 420p7m yz4l5s cubaey nlsv6l gw8n68 v0sp2h 17teeb7 1ez695p 1cpalet gjf2th dyiaui i67zgb th3x2j 1ktgk6w 1scc10x ditki1 15jis0z 1dfjma1 a31g3p v6j8mh r82dm0 8ffdin 1lxdlx9 72ok7n h6ucwd 1vqa986 y4erg0 2jh1h1'.split(' ');
+function make(lv,no){const L=LV[lv],N=L.N,V=N-1,R=rng(lv===2&&START[no-1]?parseInt(START[no-1],36):lv*1000003+no*7919+17);
  for(let tries=0;tries<4000;tries++){
-  const theme=T[(no-1+lv)%4],z={N,theme,room:Array(N*N).fill(-1),obj:Array(N*N).fill('')};
+  const theme=T[(no-1+lv)%4],z={N,theme,l:(no-1)%LOOT.length,room:Array(N*N).fill(-1),obj:Array(N*N).fill('')};
   const all=shuffle([...Array(N*N).keys()],R),size=Array(L.K).fill(1);for(let k=0;k<L.K;k++)z.room[all[k]]=k;
   for(let left=N*N-L.K;left;){const ks=size.map((s,k)=>[s+R()*4,k]).sort((a,b)=>a[0]-b[0]);for(const[,k]of ks){const f=[];z.room.forEach((r,c)=>{if(r===k)for(const x of nb(c,N))if(z.room[x]<0)f.push(x)});if(f.length){z.room[f[R()*f.length|0]]=k;size[k]++;left--;break}}}
   if(Math.min(...size)<4)continue;
@@ -239,10 +262,10 @@ function make(lv,no){const L=LV[lv],N=L.N,V=N-1,R=rng(lv*1000003+no*7919+17);
   for(let i=0;i<V;i++)for(let k=cl[i].length-1;k>=0&&cl[i].length>1;k--){const q=cl[i].splice(k,1)[0];if(!solved(solve(z,cl)))cl[i].splice(k,0,q)}
   z.cl=cl;return z}
  throw Error('geen zaak')}
-const who=(z,i)=>i===z.N-1?JAR:PEOPLE[i];
-function say(z,i){if(i===z.N-1)return'Hier zaten de koekjes in. Alleen de dief was in dezelfde ruimte.';
+const who=(z,i)=>i===z.N-1?LOOT[z.l]:PEOPLE[i];
+function say(z,i){if(i===z.N-1)return LOOT[z.l].zin+' Alleen de dief was in dezelfde ruimte.';
  const P=who(z,i).p,ord=['eerste','tweede','derde','vierde','vijfde','zesde','zevende'];
- return z.cl[i].map(q=>{const o=q.o==null?'':q.o===z.N-1?'de koekjestrommel':who(z,q.o).n;switch(q.t){
+ return z.cl[i].map(q=>{const o=q.o==null?'':q.o===z.N-1?LOOT[z.l].o:who(z,q.o).n;switch(q.t){
  case'room':return`${P} was ${z.names[q.v][1]}.`;case'notroom':return`${P} was niet ${z.names[q.v][1]}.`;
  case'on':return q.v==='stoel'?`${P} zat op een stoel.`:`${P} stond op een kleed.`;
  case'beside':return`${P} was naast een ${q.v}.`;
@@ -254,7 +277,13 @@ function say(z,i){if(i===z.N-1)return'Hier zaten de koekjes in. Alleen de dief w
  case'notbeside':return`Er was geen ${q.v} naast ${P==='Zij'?'haar':'hem'}.`;
  case'both':return`${P} was in een ${q.d<0?'hogere':'lagere'} rij dan ${o} en ook verder naar ${q.e<0?'links':'rechts'}.`;
  case'row2':return`Tussen de rij van ${o} en ${P==='Zij'?'haar':'zijn'} eigen rij zat precies één andere rij.`;case'col2':return`Tussen de kolom van ${o} en ${P==='Zij'?'haar':'zijn'} eigen kolom zat precies één andere kolom.`;
- case'same':return`${P} was in dezelfde ruimte als ${o}.`;case'alone':return`${P} was helemaal alleen in een ruimte, ook zonder de koekjestrommel.`}}).join(' ')}
+ case'same':return`${P} was in dezelfde ruimte als ${o}.`;case'alone':return`${P} was helemaal alleen in een ruimte, ook zonder ${LOOT[z.l].o}.`}}).join(' ')}
+// Hint met reden: wie ligt nu vast, en welke aanwijzingen heb je daar minimaal voor nodig?
+function waarom(z,pos){const D=solve(z,z.cl,pos);let best=null;
+ for(let i=0;i<z.N;i++)if(pos[i]==null&&D[i].length===1){const cl=z.cl.slice(),met=[];
+  for(const j of[...Array(z.N-1).keys()].filter(j=>j!==i).concat(i<z.N-1?i:[])){const w=cl[j];cl[j]=[];if(solve(z,cl,pos)[i].length!==1){cl[j]=w;met.push(j)}}
+  if(!best||met.length<best.met.length)best={i,met}}
+ return best}
 /*END*/
 {
 const $=i=>document.getElementById(i),COL=['#f4a58a','#9ed3c4','#f6dd8c','#c5b3e6','#a9c6ee','#e9b6cf'];
@@ -270,79 +299,113 @@ ton:'<ellipse cx="52" cy="90" rx="30" ry="5" fill="#17130a33"/><path d="M26 18q-
 kist:'<path d="M14 84h76v7H14z" fill="#17130a33"/><path d="M12 28h76v58H12z" fill="#b97b3d"/><path d="M12 28h76v10H12zM12 76h76v10H12zM12 28h10v58H12zM78 28h10v58H78z" fill="#8a5626"/><path d="M22 70L72 38h6v6L28 76h-6z" fill="#8a5626"/>',
 boekenkast:'<path d="M12 8h76v84H12z" fill="#5a3518"/><path d="M19 15h62v20H19zM19 41h62v20H19zM19 67h62v19H19z" fill="#2c190b"/><path d="M21 17h8v18h-8zM46 19h7v16h-7zM60 43h9v18h-9zM21 69h9v17h-9zM54 70h8v16h-8z" fill="#c94b45"/><path d="M31 20h6v15h-6zM55 17h9v18h-9zM21 43h8v18h-8zM43 45h7v16h-7zM32 71h7v15h-7z" fill="#e6bb48"/><path d="M39 17h6v18h-6zM68 20h8v15h-8zM31 45h9v16h-9zM71 45h7v16h-7zM41 69h9v17h-9zM65 69h9v17h-9z" fill="#4c8c86"/>'};
 const JARSVG=`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/><circle cx="37" cy="28" r="13" fill="#c98240"/><circle cx="60" cy="25" r="14" fill="#d99550"/><g fill="#4a2510"><circle cx="33" cy="24" r="2.5"/><circle cx="41" cy="29" r="2.5"/><circle cx="56" cy="19" r="2.500"/><circle cx="65" cy="24" r="2.5"/><circle cx="57" cy="29" r="2.5"/></g><path d="M25 38h50q7 24-3 44H28q-10-20-3-44z" fill="#b3132b"/><path d="M62 38h13q7 24-3 44H58q8-20 4-44z" fill="#7f0d1f"/><path d="M21 33h58v9H21z" fill="#e8e2d2"/><circle cx="48" cy="61" r="12" fill="#d99550"/><g fill="#4a2510"><circle cx="44" cy="57" r="2.5"/><circle cx="53" cy="59" r="2.5"/><circle cx="47" cy="66" r="2.5"/></g></svg>`;
-const nm=i=>who(z,i).f||who(z,i).n;
-function face(p){if(p.s==='jar')return JARSVG;const H=p.h,hair={long:`<path d="M20 82Q14 14 50 12t30 70H66V44H34v38z" fill="${H}"/>`,bun:`<circle cx="50" cy="12" r="11" fill="${H}"/><path d="M24 50Q20 18 50 17t26 33z" fill="${H}"/>`,bob:`<path d="M21 62Q16 14 50 13t29 49H66V42H34v20z" fill="${H}"/>`,curls:`<g fill="${H}"><circle cx="30" cy="32" r="12"/><circle cx="42" cy="22" r="12"/><circle cx="58" cy="22" r="12"/><circle cx="70" cy="32" r="12"/></g>`}[p.s]||`<path d="M26 48Q22 16 50 16t24 32z" fill="${H}"/>`;
+const buitSvg=x=>`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/>${x}</svg>`;
+const BUIT=[JARSVG,
+ buitSvg('<g fill="#ffcf2e" stroke="#a86f00" stroke-width="2.5"><circle cx="36" cy="34" r="10"/><circle cx="64" cy="34" r="10"/><circle cx="50" cy="27" r="11"/></g><path d="M50 21v12" stroke="#a86f00" stroke-width="3"/><path d="M26 44h48q12 22-4 38H30q-16-16-4-38z" fill="#3a3f4a"/><path d="M60 44h14q12 22-4 38H56q14-18 4-38z" fill="#262a33"/><path d="M20 38h60v9H20z" fill="#565d6b"/>'),
+ buitSvg('<g fill="#d3202f"><circle cx="35" cy="42" r="13"/><circle cx="65" cy="42" r="13"/><circle cx="50" cy="33" r="14"/></g><path d="M50 21q1-8 7-10" stroke="#5a3518" stroke-width="3.5" fill="none"/><path d="M53 18q8-8 15-2-7 7-15 2z" fill="#3f8f3f"/><path d="M20 48h60l-8 34H28z" fill="#b97b3d"/><path d="M23 58h54M26 69h48M38 48l3 34M50 48v34M62 48l-3 34" stroke="#7d4c20" stroke-width="3"/>'),
+ buitSvg('<ellipse cx="50" cy="78" rx="36" ry="7" fill="#c9c2b0"/><path d="M22 46h56v30q-28 9-56 0z" fill="#f2b8c6"/><path d="M22 60h56v6H22z" fill="#a8455f"/><path d="M22 46q0-9 28-9t28 9v6q-5 7-9 0-5 7-10 0-4 7-9 0-5 7-9 0-5 7-10 0-4 7-9 0z" fill="#fff" stroke="#e39bb0" stroke-width="1.5"/><circle cx="50" cy="33" r="8" fill="#d3202f"/><path d="M50 26q2-9 8-11" stroke="#3f8f3f" stroke-width="3" fill="none"/>'),
+ buitSvg('<path d="M20 34l15 16 15-26 15 26 15-16-6 40H26z" fill="#ffcf2e" stroke="#a86f00" stroke-width="3" stroke-linejoin="round"/><path d="M26 66h48v10H26z" fill="#d99a10"/><circle cx="50" cy="22" r="5" fill="#d3202f"/><circle cx="20" cy="33" r="4.5" fill="#0b57d0"/><circle cx="80" cy="33" r="4.5" fill="#0b57d0"/><circle cx="50" cy="58" r="5" fill="#d3202f"/>')];
+const ster=a=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6.500 7 .8-5.200 4.800 1.400 7L12 17.600 5.800 21.100l1.400-7L2 9.300l7-.8z" fill="${a?'#d3202f':'none'}" stroke="#17130a" opacity="${a?1:.35}" stroke-width="1.8" stroke-linejoin="round"/></svg>`;
+const RANG=[[0,'Nieuwe speurder'],[3,'Spoorzoeker'],[10,'Detective'],[25,'Inspecteur'],[50,'Hoofdinspecteur'],[100,'Meesterspeurder']],rang=w=>RANG.reduce((a,r,i)=>w>=r[0]?i:a,0);
+const nm=i=>who(z,i).f||who(z,i).n,klein=i=>who(z,i).o||who(z,i).n,letter=i=>i===z.N-1?'★':who(z,i).n[0],lijst=a=>a.length<2?a[0]:a.slice(0,-1).join(', ')+' en '+a[a.length-1];
+function face(p){if(p.s==='buit')return BUIT[p.i];const H=p.h,hair={long:`<path d="M20 82Q14 14 50 12t30 70H66V44H34v38z" fill="${H}"/>`,bun:`<circle cx="50" cy="12" r="11" fill="${H}"/><path d="M24 50Q20 18 50 17t26 33z" fill="${H}"/>`,bob:`<path d="M21 62Q16 14 50 13t29 49H66V42H34v20z" fill="${H}"/>`,curls:`<g fill="${H}"><circle cx="30" cy="32" r="12"/><circle cx="42" cy="22" r="12"/><circle cx="58" cy="22" r="12"/><circle cx="70" cy="32" r="12"/></g>`}[p.s]||`<path d="M26 48Q22 16 50 16t24 32z" fill="${H}"/>`;
  const top={long:`<path d="M31 42Q34 22 56 24q14 4 13 18-18-2-22-12-4 10-16 12z" fill="${H}"/>`,bun:`<path d="M30 40q4-18 20-18t20 18q-20-14-40 0z" fill="${H}"/>`,bob:`<path d="M31 42q0-20 19-20t19 20z" fill="${H}"/>`,beard:`<path d="M31 38q2-17 19-17t19 17q-18-8-38 0z" fill="${H}"/><path d="M31 48q2 6 6 6 13-6 26 0 4 0 6-6 2 24-19 24T31 48z" fill="${H}"/>`,cap:`<path d="M27 36q2-24 24-24t22 24z" fill="#3f5fa8"/><path d="M24 34h56q4 6-4 7H24z" fill="#28407a"/>`,curls:`<path d="M31 38q19-14 38 0-4-16-19-16T31 38z" fill="${H}"/>`}[p.s];
  const eye=`<circle cx="42" cy="47" r="3" fill="#17130a"/><circle cx="58" cy="47" r="3" fill="#17130a"/><path d="M43 60q7 5 14 0" stroke="${p.s==='beard'?'#f7ddc8':'#7a1f1f'}" stroke-width="3" fill="none"/>`;
  return`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/>${hair}<path d="M16 86q6-20 34-20t34 20q-14 11-34 11T16 86z" fill="${p.c}"/><path d="M43 60h14v12q-7 6-14 0z" fill="${p.k}"/><path d="M31 40q0-18 19-18t19 18q0 28-19 28T31 40z" fill="${p.k}"/>${top}${eye}</svg>`}
-const KEY='moordkamer1';let S={lv:0,no:[1,1,1,1],won:0,seen:0};
-try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.no)S={...S,...x};while(S.no.length<LV.length)S.no.push(1)}catch(e){}
-let z,sel=0,note=false,hist=[],flash=-1;
+const KEY='moordkamer1';let S={lv:0,no:[1,1,1,1],won:0,seen:0,k:[0,0,0,0],s:[0,0,0,0],b:[0,0,0,0,0],sav:{}},C;
+try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.no)S={...S,...x};while(S.no.length<LV.length)S.no.push(1);
+ // Voortgang uit de versie van vóór 27 dec 2026: één lopende zaak. Nu één per zaak.
+ if(S.pos){S.sav[S.lv+'-'+S.no[S.lv]]={p:S.pos,n:S.notes||{},x:[],h:0};delete S.pos;delete S.notes}}catch(e){}
+const gast=()=>S.g&&S.g.lv===S.lv,nr=()=>gast()?S.g.no:S.no[S.lv],sleutel=()=>S.lv+'-'+nr();
+// Uitdaging van iemand anders: ?zaak=2-5 opent die zaak naast je eigen voortgang.
+{const m=/[?&]zaak=([0-3])-(\d{1,3})(?=&|$)/.exec(location.search);if(m){S.lv=+m[1];S.g=+m[2]&&+m[2]!==S.no[S.lv]?{lv:S.lv,no:+m[2]}:null;
+ try{history.replaceState(null,'',location.pathname+(document.documentElement.classList.contains('vanapp')?'?van=app':''))}catch(e){}}}
+let z,sel=0,mode='',hist=[],flash=-1,tip=null,plek=0,terug=null,zeker=false;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const fresh=()=>{S.pos=Array(LV[S.lv].N).fill(null);S.notes={}};
-const snap=()=>{hist.push(JSON.stringify([S.pos,S.notes]));if(hist.length>200)hist.shift()};
+const fresh=()=>{const o=C||{};C={p:Array(z.N).fill(null),n:{},x:[],h:o.h||0,m:o.m||0};S.sav[sleutel()]=C};
+const snap=()=>{hist.push(JSON.stringify([C.p,C.n,C.x]));if(hist.length>200)hist.shift();tip=null};
 const say2=m=>$('msg').textContent=m||'';
-function load(isNew){z=make(S.lv,S.no[S.lv]);if(isNew||!S.pos||S.pos.length!==z.N)fresh();S.notes=S.notes||{};hist=[];sel=0;note=false;$('end').hidden=true;walls();draw();save();say2(S.pos.some(x=>x!=null)?'Verder waar je was.':'Kies een persoon en tik op een vakje.')}
-function walls(){const N=z.N,W=N*100,f=N*3.6;let d='',t='';
+// Telling zonder apparaatnummer: alleen begonnen en opgelost, zodat de cijfers over leerlingen niet veranderen.
+const bezoek=Math.random().toString(36).slice(2,10);
+function meet(naam,x){try{if(navigator.webdriver||localStorage.getItem('lk_internal')==='1'||!/^(www\.)?leerkwartier\.app$/.test(location.hostname))return;
+ fetch('https://uxqnzrymyjbcpuzqktdm.supabase.co/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4cW56cnlteWpiY3B1enFrdGRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODAyNTMsImV4cCI6MjA5MDk1NjI1M30._7eQMG3QV4lqOn_M02hFjsRQ3JfH0xAn5ylNTmBKEP8','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:naam,props:{spel:bezoek,niveau:LV[S.lv].n,zaak:nr(),van_app:document.documentElement.classList.contains('vanapp'),...x},path:'/koekjes.html',source:'koekjes'})}).catch(()=>{})}catch(e){}}
+function load(){z=make(S.lv,nr());C=S.sav[sleutel()];if(!C||!C.p||C.p.length!==z.N){C=null;fresh()}
+ const ks=Object.keys(S.sav);if(ks.length>12)for(const k of ks)if(k!==sleutel()&&S.sav[k].p.every(x=>x==null))delete S.sav[k];
+ hist=[];sel=0;mode='';tip=null;plek=0;zeker=false;$('end').hidden=true;walls();draw();save();say2(C.p.some(x=>x!=null)?'Verder waar je was.':gast()?'Iemand daagt je uit met deze zaak.':'Kies een persoon en tik op een vakje.')}
+function walls(){const N=z.N,W=N*100,f=N*3.6;let d='',t='';z.lab=[];
  for(let c=0;c<N*N;c++){const x=c%N*100,y=(c/N|0)*100;if(c%N<N-1&&z.room[c]!==z.room[c+1])d+=`M${x+100} ${y}v100`;if(c<N*N-N&&z.room[c]!==z.room[c+N])d+=`M${x} ${y+100}h100`}
  z.names.forEach((n,k)=>{const cs=[...Array(N*N).keys()].filter(c=>z.room[c]===k),sc=c=>(c%N<N-1&&z.room[c+1]===k?4:0)+(c<N||z.room[c-N]!==k?2:0)+(z.obj[c]?0:1),c=cs.sort((a,b)=>sc(b)-sc(a))[0],w=n[0].length*f*.6+f*.7,x=Math.min(c%N*100+5,W-w-5),y=(c/N|0)*100+5;
+  for(let q=x/100|0;q<=((x+w-12)/100|0);q++)z.lab.push((c/N|0)*N+q);
   t+=`<rect x="${x}" y="${y}" width="${w}" height="${f*1.3}" rx="${f*.3}" fill="#17130a"/><text x="${x+w/2}" y="${y+f}" text-anchor="middle" font-size="${f}" font-weight="700" font-family="Work Sans,sans-serif" fill="#fff">${n[0]}</text>`});
  $('walls').setAttribute('viewBox',`0 0 ${W} ${W}`);$('walls').innerHTML=`<path d="${d}" stroke="#17130a" stroke-width="${N*1.3}" stroke-linecap="square"/>${t}`}
-function draw(){const N=z.N;
- $('info').innerHTML=`<b>Zaak ${S.no[S.lv]}</b>${z.theme.t}`;
+function draw(){const N=z.N,a=document.activeElement,af=a&&a.dataset&&['c','p','l'].find(k=>a.dataset[k]!=null),ap=af&&a.closest('#board,#people,#all,#levels'),B=LOOT[z.l];
+ $('titel').innerHTML=`Wie steelt<br>${B.wat}?`;
+ $('info').innerHTML=`<b>Zaak ${nr()}</b>${z.theme.t}`;
  $('levels').innerHTML=LV.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===S.lv}">${l.n}</button>`).join('');
  const b=$('board');b.style.setProperty('--n',N);b.style.gridTemplate=`repeat(${N},minmax(0,1fr))/repeat(${N},minmax(0,1fr))`;
- b.innerHTML=z.room.map((r,c)=>{const i=S.pos.indexOf(c),free=!z.obj[c]||WALK[z.obj[c]],dim=free&&i<0&&S.pos.some((p,j)=>p!=null&&j!==sel&&((p/N|0)===(c/N|0)||p%N===c%N)),ns=i<0?(S.notes[c]||[]):[];
-  return`<button class="cell${dim?' dim':''}${i>=0&&i===sel?' sel':''}${flash===c?' hint':''}" data-c="${c}" style="background:${COL[r]}" aria-label="Rij ${(c/N|0)+1}, kolom ${c%N+1}, ${z.names[r][0]}${z.obj[c]?', '+z.obj[c]:''}${i>=0?', '+nm(i):''}">${z.obj[c]?`<svg viewBox="-10 -14 120 120" aria-hidden="true">${OBJ[z.obj[c]]}</svg>`:''}${i>=0?face(who(z,i))+`<span class="naam">${who(z,i).n}</span>`:''}${ns.length?`<span class="notes">${ns.map(k=>`<i class="${k===sel?'on':''}">${who(z,k).n[0]}</i>`).join('')}</span>`:''}</button>`}).join('');
+ b.innerHTML=z.room.map((r,c)=>{const i=C.p.indexOf(c),free=!z.obj[c]||WALK[z.obj[c]],dim=free&&i<0&&C.p.some((p,j)=>p!=null&&j!==sel&&((p/N|0)===(c/N|0)||p%N===c%N)),ns=i<0?(C.n[c]||[]):[],kr=i<0&&C.x.includes(c);
+  return`<button class="cell${dim?' dim':''}${i>=0&&i===sel?' sel':''}${flash===c?' hint':''}${z.lab.includes(c)?' lab':''}" data-c="${c}" tabindex="${c===plek?0:-1}" style="background:${COL[r]}" aria-label="Rij ${(c/N|0)+1}, kolom ${c%N+1}, ${z.names[r][0]}${z.obj[c]?', '+z.obj[c]:''}${i>=0?', '+nm(i):''}${kr?', kruisje':''}${ns.length?', notitie '+ns.map(k=>who(z,k).n).join(', '):''}">${z.obj[c]?`<svg viewBox="-10 -14 120 120" aria-hidden="true">${OBJ[z.obj[c]]}</svg>`:''}${kr?'<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 34l40 40M70 34L30 74" stroke="#fff" stroke-width="17" stroke-linecap="round"/><path d="M30 34l40 40M70 34L30 74" stroke="#b3132b" stroke-width="9" stroke-linecap="round"/></svg>':''}${i>=0?face(who(z,i))+`<span class="naam">${who(z,i).n}</span>`:''}${ns.length?`<span class="notes">${ns.map(k=>`<i class="${k===sel?'on':''}">${letter(k)}</i>`).join('')}</span>`:''}</button>`}).join('');
  flash=-1;
- const ids=[...Array(N).keys()];
+ const ids=[...Array(N).keys()],erbij=tip?tip.met.filter(i=>i!==sel):[];
  $('people').style.gridTemplateColumns=`repeat(${N},minmax(0,1fr))`;
- $('people').innerHTML=ids.map(i=>`<button class="p${i===sel?' on':''}${S.pos[i]!=null?' done':''}" data-p="${i}" aria-pressed="${i===sel}">${face(who(z,i))}<span>${who(z,i).n}</span></button>`).join('');
- $('clue').innerHTML=`<b>${nm(sel)}</b><br>${say(z,sel)}`;
- $('all').innerHTML=ids.map(i=>`<li><button data-p="${i}" class="${S.pos[i]!=null?'done':''}">${face(who(z,i))}<span><b>${nm(i)}.</b> ${say(z,i)}</span></button></li>`).join('');
- $('note').setAttribute('aria-pressed',note);$('undo').disabled=!hist.length;$('wijs').hidden=!S.pos.every((c,i)=>c===z.sol[i])}
-function check(){if(S.pos.some(x=>x==null))return;const bad=S.pos.filter((c,i)=>c!==z.sol[i]).length;
- if(bad)say2(`Er ${bad===1?'staat':'staan'} er nog ${bad} verkeerd.`);else accuse()}
-function accuse(m){$('end').hidden=false;$('endbox').innerHTML=`<h2 id="endh">Wie is de koekjesdief?</h2><p>${m||'Alles staat goed. Nog één stap: tik op degene die alleen was met de koekjestrommel.'}</p><div id="sus">${PEOPLE.slice(0,z.N-1).map((p,i)=>`<button class="btn" data-a="${i}">${face(p)}${p.n}</button>`).join('')}</div><button class="btn go" data-x="1">Kijk nog eens naar de plattegrond</button>`;$('endbox').querySelector('button').focus()}
-function win(){const k=PEOPLE[z.killer],no=S.no[S.lv],lv=S.lv,op=no%3===0&&LV[lv+1];S.won++;S.no[lv]++;fresh();save();say2('');
- $('endbox').innerHTML=`<div class="conf" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b3132b','#0b5c2e','#0b57d0','#fff6d6','#d9622b'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join('')}</div><h2 id="endh">Hoera! Koekjesdief gevonden</h2><div class="big">${face(k)}</div><p><b>Het was ${k.n}!</b><br>${k.n} was alleen met de trommel ${z.names[z.room[z.sol[z.killer]]][1]}.</p><p class="klaar">Zaak ${no} opgelost<small>Niveau ${LV[lv].n}. In totaal ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</small></p><button class="btn go" data-n="1">Volgende zaak</button>${op?`<button class="btn go" data-l="${lv+1}">Probeer niveau ${op.n}</button>`:''}${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`;$('endbox').scrollTop=0;$('endbox').querySelector('[data-n]').focus({preventScroll:true})}
+ $('people').innerHTML=ids.map(i=>`<button class="p${i===sel?' on':''}${C.p[i]!=null?' done':''}${erbij.includes(i)?' tip':''}" data-p="${i}" aria-pressed="${i===sel}">${face(who(z,i))}<span>${who(z,i).n}</span></button>`).join('');
+ $('clue').innerHTML=[sel,...erbij].map(i=>`<p><b>${nm(i)}</b>${erbij.length?'. ':'<br>'}${say(z,i)}</p>`).join('');
+ $('all').innerHTML=ids.map(i=>`<li><button data-p="${i}" class="${C.p[i]!=null?'done':''}">${face(who(z,i))}<span><b>${nm(i)}.</b> ${say(z,i)}</span></button></li>`).join('');
+ $('kruis').setAttribute('aria-pressed',mode==='x');$('note').setAttribute('aria-pressed',mode==='n');$('undo').disabled=!hist.length;$('hint').textContent=tip?'Zet neer':'Hint';
+ $('skip').textContent=zeker?'Zeker weten? Tik nog een keer':gast()?'Terug naar mijn eigen zaak':'Andere zaak';
+ $('wijs').hidden=!C.p.every((c,i)=>c===z.sol[i]);
+ if(ap){const t=document.querySelector(`#${ap.id} [data-${af}="${a.dataset[af]}"]`);if(t)t.focus({preventScroll:true})}}
+function open(h){if($('end').hidden)terug=document.activeElement;$('end').hidden=false;$('endbox').innerHTML=h;$('endbox').scrollTop=0;const f=$('endbox').querySelector('[data-n],[data-a],button');f&&f.focus({preventScroll:true})}
+function dicht(){$('end').hidden=true;if(terug&&terug.isConnected)terug.focus({preventScroll:true});terug=null}
+function check(){if(C.p.some(x=>x==null))return;const bad=C.p.filter((c,i)=>c!==z.sol[i]).length;
+ if(bad)say2(`Er staan er nog ${bad} verkeerd. Tik op Hint om te zien wie.`);else accuse()}
+function accuse(m){open(`<h2 id="endh">Wie is de ${LOOT[z.l].dief.toLowerCase()}?</h2><p>${m||`Alles staat goed. Nog één stap: tik op degene die alleen was met ${LOOT[z.l].o}.`}</p><div id="sus">${PEOPLE.slice(0,z.N-1).map((p,i)=>`<button class="btn" data-a="${i}">${face(p)}${p.n}</button>`).join('')}</div><button class="btn go" data-x="1">Kijk nog eens naar de plattegrond</button>`)}
+const sterren=n=>`<div class="st" role="img" aria-label="${n} van de 3 sterren">${[0,1,2].map(i=>ster(i<n)).join('')}</div>`;
+function deelrij(lv,no){const u=`https://leerkwartier.app/koekjes.html?zaak=${lv}-${no}`;return`<div class="deelrij"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Ik ving de ${LOOT[z.l].dief.toLowerCase()} in zaak ${no} (${LV[lv].n}). Lukt het jou ook? ${u}`)}">Stuur deze zaak door</a><button class="btn" type="button" data-kopie="${u}">Kopieer de link</button></div>`}
+function win(){const k=PEOPLE[z.killer],no=nr(),lv=S.lv,B=LOOT[z.l],n=C.h?C.h<3?2:1:3,op=!gast()&&no%3===0&&LV[lv+1],r0=rang(S.won);
+ meet('koekjes_opgelost',{sterren:n,hints:C.h});delete S.sav[sleutel()];S.won++;S.k[lv]++;S.s[lv]+=n;S.b[z.l]++;if(gast())S.g=null;else S.no[lv]++;save();say2('');const r1=rang(S.won);
+ open(`<div class="conf" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b3132b','#0b5c2e','#0b57d0','#fff6d6','#d9622b'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join('')}</div><h2 id="endh">Hoera! ${B.dief} gevonden</h2><div class="big">${face(k)}${BUIT[z.l]}</div><p><b>Het was ${k.n}!</b><br>${k.n} was alleen met ${B.o} ${z.names[z.room[z.sol[z.killer]]][1]}.</p>${sterren(n)}<p>${n===3?'Helemaal zelf uitgezocht. Knap gecombineerd!':n===2?'Met een beetje hulp uitgezocht. Goed gespeurd!':'Je hebt doorgezet tot de dief gevonden was.'}</p>${r1>r0?`<p class="rang">Je bent nu ${RANG[r1][1]}!</p>`:''}<p class="klaar">Zaak ${no} opgelost<small>Niveau ${LV[lv].n}. In totaal ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</small></p><button class="btn go" data-n="1">Volgende zaak</button>${op?`<button class="btn go" data-l="${lv+1}">Probeer niveau ${op.n}</button>`:''}${deelrij(lv,no)}${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`)}
+function boek(){const r=rang(S.won),v=RANG[r+1],n=S.k.reduce((a,b)=>a+b,0);
+ open(`<h2 id="endh">Mijn speurboek</h2><p class="rang">${RANG[r][1]}</p>${v?`<div class="meter"><i style="width:${(S.won-RANG[r][0])/(v[0]-RANG[r][0])*100}%"></i></div><p>Nog ${v[0]-S.won} ${v[0]-S.won===1?'zaak':'zaken'} tot ${v[1]}.</p>`:'<p>Dit is de hoogste rang.</p>'}<b>Teruggevonden buit</b><div class="buit">${LOOT.map((b,i)=>`<span class="${S.b[i]?'':'nul'}">${BUIT[i]}${b.n}<br>${S.b[i]}</span>`).join('')}</div><table><tr><th>Niveau</th><th>Opgelost</th><th>Sterren</th></tr>${LV.map((l,i)=>`<tr><td>${l.n}</td><td>${S.k[i]}</td><td>${S.s[i]} van ${S.k[i]*3}</td></tr>`).join('')}</table><p>${S.won>n?`Je loste er eerder al ${S.won-n} op. Die tellen mee voor je rang. `:''}3 sterren: zonder iemand te laten neerzetten. 2 sterren: één of twee keer. Dit boek staat alleen op dit apparaat.</p><button class="btn go" data-x="1">Verder spelen</button>`)}
+function uitleg(){open(`<h2 id="endh">Zo speel je</h2><div class="uit">${$('uitleg').innerHTML}</div><button class="btn go" data-x="1">Aan de slag</button>`);
+ $('endbox').querySelectorAll('[data-t]').forEach((e,i)=>e.innerHTML=[face(PEOPLE[0]),`<svg viewBox="0 0 100 100" aria-hidden="true">${OBJ.stoel}</svg>`,BUIT[z.l]][i])}
+function hint(){const w=C.p.findIndex((c,i)=>c!=null&&c!==z.sol[i]);
+ if(w>=0){sel=w;tip=null;say2(`${nm(w)} staat verkeerd. Lees de aanwijzing nog eens.`);return draw()}
+ if(!tip){tip=waarom(z,C.p);if(!tip)return check();sel=tip.i;mode='';const m=tip.met,and=m.filter(i=>i!==sel).map(klein);
+  say2((and.length?m.includes(sel)?`Zoek ${klein(sel)}. Combineer die aanwijzing met die van ${lijst(and)}.`:`Zoek ${klein(sel)}. De aanwijzing${and.length>1?'en':''} van ${lijst(and)} ${and.length>1?'helpen':'helpt'} je.`:m.length?`Zoek ${klein(sel)}. Met deze aanwijzing blijft er één vakje over.`:`Zoek ${klein(sel)}. Kijk welke rij en kolom nog leeg zijn.`)+(sel===z.N-1?' De dief is de enige in die ruimte.':''));return draw()}
+ const f=tip.i;snap();C.h++;C.p[f]=flash=z.sol[f];C.x=C.x.filter(c=>c!==C.p[f]);sel=f;say2(`${nm(f)} kan alleen hier staan.`);save();draw();check()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.c!=null){const c=+d.c,N=z.N,i=S.pos.indexOf(c);
+ if(b.id!=='skip'&&zeker){zeker=false;$('skip').textContent='Andere zaak'}
+ if(d.c!=null){const c=plek=+d.c,N=z.N,i=C.p.indexOf(c);
   if(z.obj[c]&&!WALK[z.obj[c]])return say2(`Hier staat een ${z.obj[c]}. Daar past niemand.`);
-  if(i>=0&&i!==sel){sel=i;say2(`${nm(i)} gekozen.`);return draw()}
-  if(note){if(i>=0)return;snap();const a=S.notes[c]||[];S.notes[c]=a.includes(sel)?a.filter(x=>x!==sel):[...a,sel].sort();say2('')}
-  else if(i===sel){snap();S.pos[sel]=null;say2('')}
-  else{const j=S.pos.findIndex((p,k)=>p!=null&&k!==sel&&((p/N|0)===(c/N|0)||p%N===c%N));
-   if(j>=0)return say2(`${nm(j)} staat al in deze ${(S.pos[j]/N|0)===(c/N|0)?'rij':'kolom'}.`);snap();S.pos[sel]=c;say2('')}
-  save();draw();if(!note)check()}
- else if(d.p!=null){sel=+d.p;draw();if(b.closest('#all'))$('levels').scrollIntoView({block:'start'})}
- else if(d.l!=null){if(+d.l!==S.lv){S.lv=+d.l;load(true);if(b.closest('#end'))scrollTo(0,0)}}
- else if(d.a!=null){+d.a===z.killer?win():accuse(`${PEOPLE[+d.a].n} was niet alleen met de trommel. Probeer het nog eens.`)}
- else if(d.x){$('end').hidden=true;say2('Klaar met kijken? Tik op de rode knop en wijs de dief aan.')}
- else if(b.id==='wijs')accuse();
- else if(d.n){load(true);scrollTo(0,0)}
- else if(b.id==='note'){note=!note;say2(note?'Notitie aan: tik op vakjes voor een letter.':'');draw()}
- else if(b.id==='undo'&&hist.length){[S.pos,S.notes]=JSON.parse(hist.pop());say2('');save();draw()}
- else if(b.id==='clear'){snap();fresh();say2('Alles gewist. Met Terug haal je het terug.');save();draw()}
- else if(b.id==='skip'){S.no[S.lv]++;load(true);scrollTo(0,0)}
- else if(b.id==='hint'){const w=S.pos.findIndex((c,i)=>c!=null&&c!==z.sol[i]);
-  if(w>=0){sel=w;say2(`${nm(w)} staat verkeerd. Lees de aanwijzing nog eens.`);return draw()}
-  let f=-1;solve(z,z.cl,S.pos,D=>(f=D.findIndex((x,i)=>x.length===1&&S.pos[i]==null))>=0);
-  if(f<0)return check();snap();S.pos[f]=flash=z.sol[f];sel=f;say2(`${nm(f)} kan nu alleen hier staan.`);save();draw();check()}
+  if(i>=0&&(mode||i!==sel)){sel=i;tip=null;say2(`${nm(i)} gekozen.`);return draw()}
+  if(mode==='x'){snap();C.x=C.x.includes(c)?C.x.filter(x=>x!==c):[...C.x,c];say2('')}
+  else if(mode==='n'){snap();const a=C.n[c]||[];C.n[c]=a.includes(sel)?a.filter(x=>x!==sel):[...a,sel].sort();say2('')}
+  else if(i===sel){snap();C.p[sel]=null;say2('')}
+  else{const j=C.p.findIndex((p,k)=>p!=null&&k!==sel&&((p/N|0)===(c/N|0)||p%N===c%N));
+   if(j>=0)return say2(`${nm(j)} staat al in deze ${(C.p[j]/N|0)===(c/N|0)?'rij':'kolom'}.`);if(!C.m){C.m=1;meet('koekjes_start',{})}snap();C.p[sel]=c;C.x=C.x.filter(x=>x!==c);say2('')}
+  save();draw();if(!mode)check()}
+ else if(d.p!=null){sel=+d.p;tip=null;draw();if(b.closest('#all')&&innerWidth<900)$('levels').scrollIntoView({block:'start'})}
+ else if(d.l!=null){const v=b.closest('#end');if(+d.l!==S.lv){S.lv=+d.l;load();if(v)scrollTo(0,0)}}
+ else if(d.a!=null){+d.a===z.killer?win():accuse(`${PEOPLE[+d.a].n} was niet alleen met ${LOOT[z.l].o}. Probeer het nog eens.`)}
+ else if(d.x){dicht();if(!$('wijs').hidden)say2('Klaar met kijken? Tik op de rode knop en wijs de dief aan.')}
+ else if(d.n){load();scrollTo(0,0)}
+ else if(d.kopie){const u=d.kopie==='1'?'https://leerkwartier.app/koekjes.html':d.kopie,nee=()=>prompt('Kopieer deze link:',u);try{navigator.clipboard.writeText(u).then(()=>{b.textContent='Link gekopieerd'},nee)}catch(x){nee()}}
+ else switch(b.id){
+  case'wijs':accuse();break;case'help':uitleg();break;case'boek':boek();break;case'hint':hint();break;
+  case'kruis':mode=mode==='x'?'':'x';say2(mode?'Kruisje aan: tik op vakjes waar niemand kan staan.':'');draw();break;
+  case'note':mode=mode==='n'?'':'n';say2(mode?`Notitie aan: tik op vakjes waar ${klein(sel)} misschien was.`:'');draw();break;
+  case'undo':if(hist.length){[C.p,C.n,C.x]=JSON.parse(hist.pop());tip=null;say2('');save();draw()}break;
+  case'clear':snap();fresh();say2('Alles gewist. Met Terug haal je het terug.');save();draw();break;
+  case'skip':if(!zeker&&!gast()&&C.p.some(x=>x!=null)){zeker=true;return draw()}if(gast())S.g=null;else{delete S.sav[sleutel()];S.no[S.lv]++}load();scrollTo(0,0)}
 });
-if(S.seen)$('rules').open=false;S.seen=1;
-load(false)}
-</script>
-<script>
-// Leerkwartier: link kopiëren, en deelknoppen in het venster na een opgeloste zaak.
-(function(){
-document.addEventListener('click',function(e){var b=e.target.closest('[data-kopie]');if(!b)return;
- var ok=function(){b.textContent='Link gekopieerd'},nee=function(){prompt('Kopieer deze link:','https://leerkwartier.app/koekjes.html')};
- try{navigator.clipboard.writeText('https://leerkwartier.app/koekjes.html').then(ok,nee)}catch(x){nee()}});
-var box=document.getElementById('endbox');
-new MutationObserver(function(){if(!box.querySelector('[data-n]')||box.querySelector('.deelrij'))return;
- var r=document.querySelector('#deel .deelrij').cloneNode(true);r.querySelector('button').remove();box.appendChild(r)}).observe(box,{childList:true});
-})();
+document.addEventListener('keydown',e=>{if(!$('end').hidden){
+  if(e.key==='Escape'){const b=$('endbox').querySelector('[data-x],[data-n]');b&&b.click()}
+  if(e.key==='Tab'){const f=[...$('endbox').querySelectorAll('button,a')],i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:i===f.length-1){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}return}
+ const c=e.target.dataset&&e.target.dataset.c;if(c==null)return;const N=z.N,s={ArrowUp:-N,ArrowDown:N,ArrowLeft:c%N?-1:0,ArrowRight:c%N<N-1?1:0}[e.key];if(s==null)return;e.preventDefault();
+ const n=+c+s;if(n<0||n>=N*N)return;$('board').children[c].tabIndex=-1;plek=n;$('board').children[n].tabIndex=0;$('board').children[n].focus()});
+const eerst=!S.seen;S.seen=1;
+load();if(eerst)uitleg()}
 </script>
 </body>
 </html>
