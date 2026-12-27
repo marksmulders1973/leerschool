@@ -48,12 +48,12 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--red);outline-
 @media(max-width:520px){#lk span{display:none}}
 </style>
 <div id="top"><a id="lk" href="/?utm_source=koekjes&amp;utm_medium=spel">leerkwartier.app<span>: een kwartier per dag leren</span></a>
-<button class="btn" id="help" type="button">Uitleg</button><button class="btn" id="boek" type="button">Speurboek</button></div>
+<button class="btn" id="help" type="button">Uitleg</button><button class="btn" id="boek" type="button">Scorebord</button></div>
 <script>if(/[?&]van=app/.test(location.search)){document.documentElement.classList.add('vanapp');var lk=document.getElementById('lk');lk.href='/spelletje';lk.textContent='← Leerkwartier'}</script>
 <style>
 header{display:flex;justify-content:space-between;align-items:end;gap:10px;margin-top:4px}
 h1{flex:none;font-size:clamp(22px,6.4vw,36px)}
-#info{text-align:right;font-size:14px;line-height:1.25}#info b{display:block}
+#info{text-align:right;font-size:14px;line-height:1.25}#info b{display:block}#info .pt{font-size:18px}
 #levels{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:10px 0}
 @media(max-width:520px){header{margin-top:0}#levels{margin:7px 0}}
 #levels .btn{padding:4px 2px;font-size:clamp(11px,3.3vw,15px)}
@@ -102,6 +102,7 @@ h1{flex:none;font-size:clamp(22px,6.4vw,36px)}
 #clue b{color:var(--red)}#clue p{margin:0}#clue p+p{margin-top:6px}
 #tools{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 #deelwa{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:8px;background:#0b5c2e;color:#fff;border-color:#17130a;text-decoration:none;font-weight:700;font-size:16px}#deelwa svg{width:22px;height:22px}#deelwa:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+#hint small{display:block;font-size:12px;line-height:1;font-weight:700}
 #tools .btn{font-size:clamp(12px,3.6vw,15px);padding:4px 2px}
 </style>
 <div id="people"></div>
@@ -130,7 +131,7 @@ h2{font-size:22px;margin:18px 0 8px}
 <li><span data-t="0"></span><div><b>Zet iedereen neer</b>Tik op een persoon en daarna op een vakje. De aanwijzing vertelt waar die was. In elke rij en elke kolom staat er precies één. De buit telt mee.</div></li>
 <li><span data-t="1"></span><div><b>Kijk waar het mag</b>Op een stoel of een kleed is plaats. Andere voorwerpen zijn bezet. “Naast” is direct links, rechts, boven of onder, in dezelfde ruimte.</div></li>
 <li><span data-t="2"></span><div><b>Vang de dief</b>De dief is de enige die in dezelfde ruimte is als de buit.</div></li>
-</ul><p>Weet je zeker dat een vakje niet kan? Zet er een <b>Kruisje</b> in. Met <b>Notitie</b> onthoud je wie er misschien staat. Een <b>Hint</b> vertelt eerst waar je op moet letten. Pas bij de tweede tik zet hij iemand neer.</p></div>
+</ul><p>Weet je zeker dat een vakje niet kan? Zet er een <b>Kruisje</b> in. Met <b>Notitie</b> onthoud je wie er misschien staat. Een <b>Hint</b> vertelt eerst waar je op moet letten. Pas bij de tweede tik zet hij iemand neer.</p><p><b>Punten:</b> elke zaak begint op 1000. Elke tik op Hint kost 100 punten. Op het scorebord zie je per niveau wie de meeste punten heeft. Een zaak telt daar één keer mee.</p></div>
 <style>
 .ad{display:block;margin-top:18px;padding:14px;border-radius:10px;background:#0b5c2e;color:#fff;text-decoration:none;text-align:left;font-size:15px;line-height:1.4}
 .ad small{display:block;font-size:13px}.ad b{display:block;font-size:18px;margin:2px 0}.ad u{display:block;margin-top:6px;font-weight:700}
@@ -165,12 +166,16 @@ h2{font-size:22px;margin:18px 0 8px}
 #end p{margin:6px 0 12px}
 #end .klaar{background:#0b5c2e;color:#fff;border-radius:8px;padding:10px;font-weight:700;font-size:20px}#end .klaar small{display:block;font-size:14px;font-weight:400}
 #end .st{display:flex;justify-content:center;gap:4px;margin:6px 0}#end .st svg{width:42px;margin:0}
+#end .licht{background:#fff6d6;color:#17130a}#end .groen{background:#0b5c2e;color:#fff}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}#end .tabs .btn{font-size:15px;padding:8px 4px}#end .tabs [aria-pressed=true]{background:#17130a;color:#f7c928}
+.twee{display:grid;grid-template-columns:1fr 1fr;gap:8px}#lijst{min-height:80px}#end .ik td{background:#fff6d6;font-weight:700}#end #lijst td:nth-child(2),#end #lijst th:nth-child(2){text-align:left}#end .kl{font-size:14px}
+#end .score{font-size:30px;line-height:1.1;font-weight:700;margin:4px 0 8px}
 #end .rang{font-weight:700;border:3px solid #17130a;border-radius:8px;padding:8px;background:#fff6d6}
 #end .stap{list-style:none;margin:0;padding:0;text-align:left}#end .stap li{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;margin:10px 0;line-height:1.35}#end .stap div b{display:block}#end .stap svg{width:52px}
 #end .uit>p{text-align:left;font-size:15px}
 .meter{height:14px;border:2px solid #17130a;border-radius:8px;background:#fff6d6;overflow:hidden}.meter i{display:block;height:100%;background:#0b5c2e}
 .buit{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:14px 0;font-size:13px;font-weight:600}#end .buit svg{width:min(100%,56px)}#end .buit .nul svg{opacity:.3}
-#end table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}#end td,#end th{border-top:2px solid #17130a;padding:7px 4px}#end td+td,#end th+th{text-align:right}
+#end table+table{margin-top:14px}#end table{width:100%;border-collapse:collapse;text-align:left;font-size:15px}#end td,#end th{border-top:2px solid #17130a;padding:7px 4px}#end td+td,#end th+th{text-align:right}
 .conf{position:fixed;inset:0;pointer-events:none;overflow:hidden}.conf i{position:absolute;top:-20px;width:10px;height:16px;animation:val 2.4s ease-in both}
 @keyframes val{to{transform:translateY(110vh) rotate(720deg)}}
 </style>
@@ -314,7 +319,7 @@ function face(p){if(p.s==='buit')return BUIT[p.i];const H=p.h,hair={long:`<path 
  const top={long:`<path d="M31 42Q34 22 56 24q14 4 13 18-18-2-22-12-4 10-16 12z" fill="${H}"/>`,bun:`<path d="M30 40q4-18 20-18t20 18q-20-14-40 0z" fill="${H}"/>`,bob:`<path d="M31 42q0-20 19-20t19 20z" fill="${H}"/>`,beard:`<path d="M31 38q2-17 19-17t19 17q-18-8-38 0z" fill="${H}"/><path d="M31 48q2 6 6 6 13-6 26 0 4 0 6-6 2 24-19 24T31 48z" fill="${H}"/>`,cap:`<path d="M27 36q2-24 24-24t22 24z" fill="#3f5fa8"/><path d="M24 34h56q4 6-4 7H24z" fill="#28407a"/>`,curls:`<path d="M31 38q19-14 38 0-4-16-19-16T31 38z" fill="${H}"/>`}[p.s];
  const eye=`<circle cx="42" cy="47" r="3" fill="#17130a"/><circle cx="58" cy="47" r="3" fill="#17130a"/><path d="M43 60q7 5 14 0" stroke="${p.s==='beard'?'#f7ddc8':'#7a1f1f'}" stroke-width="3" fill="none"/>`;
  return`<svg class="who" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="48" fill="#fff6d6" stroke="#17130a" stroke-width="4"/>${hair}<path d="M16 86q6-20 34-20t34 20q-14 11-34 11T16 86z" fill="${p.c}"/><path d="M43 60h14v12q-7 6-14 0z" fill="${p.k}"/><path d="M31 40q0-18 19-18t19 18q0 28-19 28T31 40z" fill="${p.k}"/>${top}${eye}</svg>`}
-const KEY='moordkamer1';let S={lv:0,no:[1,1,1,1],won:0,seen:0,k:[0,0,0,0],s:[0,0,0,0],b:[0,0,0,0,0],sav:{}},C;
+const KEY='moordkamer1';let S={lv:0,no:[1,1,1,1],won:0,seen:0,k:[0,0,0,0],s:[0,0,0,0],b:[0,0,0,0,0],pt:[0,0,0,0],r:[],w:[],sav:{}},C,klaar=false;
 try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.no)S={...S,...x};while(S.no.length<LV.length)S.no.push(1);
  // Voortgang uit de versie van vóór 27 dec 2026: één lopende zaak. Nu één per zaak.
  if(S.pos){S.sav[S.lv+'-'+S.no[S.lv]]={p:S.pos,n:S.notes||{},x:[],h:0};delete S.pos;delete S.notes}}catch(e){}
@@ -323,14 +328,17 @@ const gast=()=>S.g&&S.g.lv===S.lv,nr=()=>gast()?S.g.no:S.no[S.lv],sleutel=()=>S.
 {const m=/[?&]zaak=([0-3])-(\d{1,3})(?=&|$)/.exec(location.search);if(m){S.lv=+m[1];S.g=+m[2]&&+m[2]!==S.no[S.lv]?{lv:S.lv,no:+m[2]}:null;
  try{history.replaceState(null,'',location.pathname+(document.documentElement.classList.contains('vanapp')?'?van=app':''))}catch(e){}}}
 let z,sel=0,mode='',hist=[],flash=-1,tip=null,plek=0,terug=null,zeker=false;
+// Elke zaak begint op 1000 punten; elke hint kost er 100. Dezelfde hint nog eens lezen is gratis.
+const punten=()=>Math.max(0,1000-100*(C.q==null?C.h||0:C.q)),kost=t=>{if(C.t===t)return;C.q=(C.q==null?C.h||0:C.q)+1;C.t=t;save()};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const fresh=()=>{const o=C||{};C={p:Array(z.N).fill(null),n:{},x:[],h:o.h||0,m:o.m||0};S.sav[sleutel()]=C};
+const fresh=()=>{const o=C||{};C={p:Array(z.N).fill(null),n:{},x:[],h:o.h||0,m:o.m||0,q:o.q==null?o.h||0:o.q,t:o.t};S.sav[sleutel()]=C};
 const snap=()=>{hist.push(JSON.stringify([C.p,C.n,C.x]));if(hist.length>200)hist.shift();tip=null};
 const say2=m=>$('msg').textContent=m||'';
 // Telling zonder apparaatnummer: alleen begonnen en opgelost, zodat de cijfers over leerlingen niet veranderen.
 const bezoek=Math.random().toString(36).slice(2,10);
+const ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4cW56cnlteWpiY3B1enFrdGRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODAyNTMsImV4cCI6MjA5MDk1NjI1M30._7eQMG3QV4lqOn_M02hFjsRQ3JfH0xAn5ylNTmBKEP8';
 function meet(naam,x){try{if(navigator.webdriver||localStorage.getItem('lk_internal')==='1'||!/^(www\.)?leerkwartier\.app$/.test(location.hostname))return;
- fetch('https://uxqnzrymyjbcpuzqktdm.supabase.co/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV4cW56cnlteWpiY3B1enFrdGRtIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzODAyNTMsImV4cCI6MjA5MDk1NjI1M30._7eQMG3QV4lqOn_M02hFjsRQ3JfH0xAn5ylNTmBKEP8','Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:naam,props:{spel:bezoek,niveau:LV[S.lv].n,zaak:nr(),van_app:document.documentElement.classList.contains('vanapp'),...x},path:'/koekjes.html',source:'koekjes'})}).catch(()=>{})}catch(e){}}
+ fetch('https://uxqnzrymyjbcpuzqktdm.supabase.co/rest/v1/events',{method:'POST',keepalive:true,headers:{apikey:ANON,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify({name:naam,props:{spel:bezoek,niveau:LV[S.lv].n,zaak:nr(),van_app:document.documentElement.classList.contains('vanapp'),...x},path:'/koekjes.html',source:'koekjes'})}).catch(()=>{})}catch(e){}}
 function load(){z=make(S.lv,nr());C=S.sav[sleutel()];if(!C||!C.p||C.p.length!==z.N){C=null;fresh()}
  const ks=Object.keys(S.sav);if(ks.length>12)for(const k of ks)if(k!==sleutel()&&S.sav[k].p.every(x=>x==null))delete S.sav[k];
  hist=[];sel=0;mode='';tip=null;plek=0;zeker=false;$('end').hidden=true;walls();draw();save();say2(C.p.some(x=>x!=null)?'Verder waar je was.':gast()?'Iemand daagt je uit met deze zaak.':'Kies een persoon en tik op een vakje.')}
@@ -342,7 +350,7 @@ function walls(){const N=z.N,W=N*100,f=N*3.6;let d='',t='';z.lab=[];
  $('walls').setAttribute('viewBox',`0 0 ${W} ${W}`);$('walls').innerHTML=`<path d="${d}" stroke="#17130a" stroke-width="${N*1.3}" stroke-linecap="square"/>${t}`}
 function draw(){const N=z.N,a=document.activeElement,af=a&&a.dataset&&['c','p','l'].find(k=>a.dataset[k]!=null),ap=af&&a.closest('#board,#people,#all,#levels'),B=LOOT[z.l];
  $('titel').innerHTML=`Wie steelt<br>${B.wat}?`;
- $('info').innerHTML=`<b>Zaak ${nr()}</b>${z.theme.t}`;
+ $('info').innerHTML=`<b class="pt">${punten()} punten</b>Zaak ${nr()}, ${z.theme.t}`;
  $('levels').innerHTML=LV.map((l,i)=>`<button class="btn" data-l="${i}" aria-pressed="${i===S.lv}">${l.n}</button>`).join('');
  const b=$('board');b.style.setProperty('--n',N);b.style.gridTemplate=`repeat(${N},minmax(0,1fr))/repeat(${N},minmax(0,1fr))`;
  b.innerHTML=z.room.map((r,c)=>{const i=C.p.indexOf(c),free=!z.obj[c]||WALK[z.obj[c]],dim=free&&i<0&&C.p.some((p,j)=>p!=null&&j!==sel&&((p/N|0)===(c/N|0)||p%N===c%N)),ns=i<0?(C.n[c]||[]):[],kr=i<0&&C.x.includes(c);
@@ -353,7 +361,7 @@ function draw(){const N=z.N,a=document.activeElement,af=a&&a.dataset&&['c','p','
  $('people').innerHTML=ids.map(i=>`<button class="p${i===sel?' on':''}${C.p[i]!=null?' done':''}${erbij.includes(i)?' tip':''}" data-p="${i}" aria-pressed="${i===sel}">${face(who(z,i))}<span>${who(z,i).n}</span></button>`).join('');
  $('clue').innerHTML=[sel,...erbij].map(i=>`<p><b>${nm(i)}</b>${erbij.length?'. ':'<br>'}${say(z,i)}</p>`).join('');
  $('all').innerHTML=ids.map(i=>`<li><button data-p="${i}" class="${C.p[i]!=null?'done':''}">${face(who(z,i))}<span><b>${nm(i)}.</b> ${say(z,i)}</span></button></li>`).join('');
- $('kruis').setAttribute('aria-pressed',mode==='x');$('note').setAttribute('aria-pressed',mode==='n');$('undo').disabled=!hist.length;$('hint').textContent=tip?'Zet neer':'Hint';
+ $('kruis').setAttribute('aria-pressed',mode==='x');$('note').setAttribute('aria-pressed',mode==='n');$('undo').disabled=!hist.length;$('hint').innerHTML=(tip?'Zet neer':'Hint')+(punten()?'<small>−100</small>':'');
  $('skip').textContent=zeker?'Zeker weten? Tik nog een keer':gast()?'Terug naar mijn eigen zaak':'Andere zaak';
  $('wijs').hidden=!C.p.every((c,i)=>c===z.sol[i]);
  if(ap){const t=document.querySelector(`#${ap.id} [data-${af}="${a.dataset[af]}"]`);if(t)t.focus({preventScroll:true})}}
@@ -363,19 +371,39 @@ function check(){if(C.p.some(x=>x==null))return;const bad=C.p.filter((c,i)=>c!==
  if(bad)say2(`Er staan er nog ${bad} verkeerd. Tik op Hint om te zien wie.`);else accuse()}
 function accuse(m){open(`<h2 id="endh">Wie is de ${LOOT[z.l].dief.toLowerCase()}?</h2><p>${m||`Alles staat goed. Nog één stap: tik op degene die alleen was met ${LOOT[z.l].o}.`}</p><div id="sus">${PEOPLE.slice(0,z.N-1).map((p,i)=>`<button class="btn" data-a="${i}">${face(p)}${p.n}</button>`).join('')}</div><button class="btn go" data-x="1">Kijk nog eens naar de plattegrond</button>`)}
 const sterren=n=>`<div class="st" role="img" aria-label="${n} van de 3 sterren">${[0,1,2].map(i=>ster(i<n)).join('')}</div>`;
-function deelrij(lv,no){const u=`https://leerkwartier.app/koekjes.html?zaak=${lv}-${no}`;return`<div class="deelrij"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Ik ving de ${LOOT[z.l].dief.toLowerCase()} in zaak ${no} (${LV[lv].n}). Lukt het jou ook? ${u}`)}">Stuur deze zaak door</a><button class="btn" type="button" data-kopie="${u}">Kopieer de link</button></div>`}
-function win(){const k=PEOPLE[z.killer],no=nr(),lv=S.lv,B=LOOT[z.l],n=C.h?C.h<3?2:1:3,op=!gast()&&no%3===0&&LV[lv+1],r0=rang(S.won);
- meet('koekjes_opgelost',{sterren:n,hints:C.h});delete S.sav[sleutel()];S.won++;S.k[lv]++;S.s[lv]+=n;S.b[z.l]++;if(gast())S.g=null;else S.no[lv]++;save();say2('');const r1=rang(S.won);
- open(`<div class="conf" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b3132b','#0b5c2e','#0b57d0','#fff6d6','#d9622b'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join('')}</div><h2 id="endh">Hoera! ${B.dief} gevonden</h2><div class="big">${face(k)}${BUIT[z.l]}</div><p><b>Het was ${k.n}!</b><br>${k.n} was alleen met ${B.o} ${z.names[z.room[z.sol[z.killer]]][1]}.</p>${sterren(n)}<p>${n===3?'Helemaal zelf uitgezocht. Knap gecombineerd!':n===2?'Met een beetje hulp uitgezocht. Goed gespeurd!':'Je hebt doorgezet tot de dief gevonden was.'}</p>${r1>r0?`<p class="rang">Je bent nu ${RANG[r1][1]}!</p>`:''}<p class="klaar">Zaak ${no} opgelost<small>Niveau ${LV[lv].n}. In totaal ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</small></p><button class="btn go" data-n="1">Volgende zaak</button>${op?`<button class="btn go" data-l="${lv+1}">Probeer niveau ${op.n}</button>`:''}${deelrij(lv,no)}${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`)}
+function deelrij(lv,no,pt){const u=`https://leerkwartier.app/koekjes.html?zaak=${lv}-${no}`;return`<div class="deelrij"><a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Ik ving de ${LOOT[z.l].dief.toLowerCase()} in zaak ${no} (${LV[lv].n}) met ${pt} punten. ${pt===1000?'Lukt dat jou ook':'Haal jij er meer'}? ${u}`)}">Stuur deze zaak door</a><button class="btn" type="button" data-kopie="${u}">Kopieer de link</button></div>`}
+function win(){const k=PEOPLE[z.killer],no=nr(),lv=S.lv,B=LOOT[z.l],pt=punten(),n=pt>=800?3:pt>=500?2:1,op=!gast()&&no%3===0&&LV[lv+1],r0=rang(S.won);
+ meet('koekjes_opgelost',{sterren:n,punten:pt,hints:C.q||0});delete S.sav[sleutel()];S.won++;S.k[lv]++;S.s[lv]+=n;S.b[z.l]++;S.pt[lv]+=pt;S.r=[{lv,no,p:pt},...S.r].slice(0,5);S.w=[...S.w,{lv,no,p:pt}].slice(-200);klaar=true;if(gast())S.g=null;else S.no[lv]++;save();say2('');stuur().catch(()=>{});const r1=rang(S.won);
+ open(`<div class="conf" aria-hidden="true">${Array.from({length:28},(_,i)=>`<i style="left:${(i*37)%100}%;background:${['#b3132b','#0b5c2e','#0b57d0','#fff6d6','#d9622b'][i%5]};animation-delay:${(i%7)*.12}s"></i>`).join('')}</div><h2 id="endh">Hoera! ${B.dief} gevonden</h2><div class="big">${face(k)}${BUIT[z.l]}</div><p><b>Het was ${k.n}!</b><br>${k.n} was alleen met ${B.o} ${z.names[z.room[z.sol[z.killer]]][1]}.</p>${sterren(n)}<p class="score">${pt} punten</p><p>${pt===1000?'Helemaal zelf uitgezocht. Knap gecombineerd!':n>1?'Met een beetje hulp uitgezocht. Goed gespeurd!':'Je hebt doorgezet tot de dief gevonden was.'}</p>${r1>r0?`<p class="rang">Je bent nu ${RANG[r1][1]}!</p>`:''}<p class="klaar">Zaak ${no} opgelost<small>Niveau ${LV[lv].n}. In totaal ${S.won} ${S.won===1?'zaak':'zaken'} opgelost.</small></p><button class="btn go" data-n="1">Volgende zaak</button><button class="btn go licht" data-b="${lv}">Bekijk het scorebord</button>${op?`<button class="btn go" data-l="${lv+1}">Probeer niveau ${op.n}</button>`:''}${deelrij(lv,no,pt)}${S.won%3===1?$('ad').outerHTML.replace(' id="ad"',''):''}`)}
+// Openbaar scorebord per niveau. Meedoen is een keuze; de speurnaam komt uit een vaste lijst, dus nooit een echte naam.
+const BIJV='Slimme Snelle Stille Dappere Vrolijke Scherpe Handige Rustige Sluwe Stoere Lieve Grote'.split(' '),DIER='Vos Uil Das Beer Kat Hond Egel Otter Panda Tijger Haas Raaf Specht Eekhoorn Bever Mol'.split(' ');
+const kies=a=>a[Math.random()*a.length|0],nieuwenaam=()=>`${kies(BIJV)} ${kies(DIER)} ${1+(Math.random()*99|0)}`;
+const nieuwid=()=>'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(+c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>+c/4).toString(16));
+const rpc=(f,x)=>fetch('https://uxqnzrymyjbcpuzqktdm.supabase.co/rest/v1/rpc/'+f,{method:'POST',headers:{apikey:ANON,'Content-Type':'application/json'},body:JSON.stringify(x)}).then(a=>{if(!a.ok)throw a.status;return a.status===204?null:a.json()});
+// Scores wachten op dit apparaat tot de speler meedoet en er internet is.
+async function stuur(naam){if(!S.id)return;while(S.w.length||naam){const w=S.w.slice(0,50);await rpc('koekjes_meld',{p_speler:S.id,p_naam:S.nm,p_zaken:w});S.w=S.w.filter(x=>!w.some(y=>y.lv===x.lv&&y.no===x.no));naam=0;save()}}
+const dichtknop=()=>klaar?'<button class="btn go" data-n="1">Volgende zaak</button>':'<button class="btn go" data-x="1">Verder spelen</button>',getal=n=>(+n).toLocaleString('nl-NL');
+let blv=0,beurt=0;
+function bord(lv){blv=lv;open(`<h2 id="endh">Scorebord</h2><div class="tabs">${LV.map((l,i)=>`<button class="btn" data-b="${i}" aria-pressed="${i===lv}">${l.n}</button>`).join('')}</div><div id="lijst" aria-live="polite"><p>Scores laden…</p></div><div id="mee"></div>${dichtknop()}<button class="btn go licht" data-mijn="1">Mijn punten</button>`);mee();lijstop()}
+function mee(){const m=$('mee');if(m)m.innerHTML=S.id?`<p>Jij heet hier <b>${S.nm}</b>.</p><div class="twee"><button class="btn" data-naam="1">Andere naam</button><button class="btn" data-weg="1">Haal mij eraf</button></div>`:'<button class="btn go groen" data-mee="1">Zet mij op het bord</button><p class="kl">Je krijgt een verzonnen speurnaam. Iedereen kan die naam en je punten zien.</p>'}
+async function lijstop(){const n=++beurt,lv=blv;let h;try{await stuur().catch(()=>{});const t=await rpc('koekjes_top',{p_niveau:lv,p_speler:S.id||null});
+  h=t.length?`<table><tr><th>Plek</th><th>Speurder</th><th>Zaken</th><th>Punten</th></tr>${t.map(x=>`<tr${x.ik?' class="ik"':''}><td>${+x.plaats}</td><td>${String(x.naam).replace(/[<&]/g,'')}${x.ik?' (jij)':''}</td><td>${+x.zaken}</td><td>${getal(x.punten)}</td></tr>`).join('')}</table>`:`<p>Nog niemand op het bord bij ${LV[lv].n}. Los een zaak op en word de eerste.</p>`}
+ catch(e){h='<p>Het scorebord laadt nu niet. Je punten blijven bewaard. Probeer het straks nog eens.</p>'}
+ if(n===beurt&&$('lijst'))$('lijst').innerHTML=h}
+async function bordknop(d){try{
+  if(d.mee){S.id=nieuwid();S.nm=nieuwenaam();save()}
+  else if(d.naam){S.nm=nieuwenaam();save();await stuur(1)}
+  else{await rpc('koekjes_weg',{p_speler:S.id});delete S.id;delete S.nm;save()}
+  mee();lijstop()}catch(e){if($('lijst'))$('lijst').innerHTML='<p>Dat lukte niet. Kijk of je internet hebt en probeer het nog eens.</p>'}}
 function boek(){const r=rang(S.won),v=RANG[r+1],n=S.k.reduce((a,b)=>a+b,0);
- open(`<h2 id="endh">Mijn speurboek</h2><p class="rang">${RANG[r][1]}</p>${v?`<div class="meter"><i style="width:${(S.won-RANG[r][0])/(v[0]-RANG[r][0])*100}%"></i></div><p>Nog ${v[0]-S.won} ${v[0]-S.won===1?'zaak':'zaken'} tot ${v[1]}.</p>`:'<p>Dit is de hoogste rang.</p>'}<b>Teruggevonden buit</b><div class="buit">${LOOT.map((b,i)=>`<span class="${S.b[i]?'':'nul'}">${BUIT[i]}${b.n}<br>${S.b[i]}</span>`).join('')}</div><table><tr><th>Niveau</th><th>Opgelost</th><th>Sterren</th></tr>${LV.map((l,i)=>`<tr><td>${l.n}</td><td>${S.k[i]}</td><td>${S.s[i]} van ${S.k[i]*3}</td></tr>`).join('')}</table><p>${S.won>n?`Je loste er eerder al ${S.won-n} op. Die tellen mee voor je rang. `:''}3 sterren: zonder iemand te laten neerzetten. 2 sterren: één of twee keer. Dit boek staat alleen op dit apparaat.</p><button class="btn go" data-x="1">Verder spelen</button>`)}
+ open(`<h2 id="endh">Mijn punten</h2><p class="score">${S.pt.reduce((a,b)=>a+b,0).toLocaleString('nl-NL')} punten</p><p class="rang">${RANG[r][1]}</p>${v?`<div class="meter"><i style="width:${(S.won-RANG[r][0])/(v[0]-RANG[r][0])*100}%"></i></div><p>Nog ${v[0]-S.won} ${v[0]-S.won===1?'zaak':'zaken'} tot ${v[1]}.</p>`:'<p>Dit is de hoogste rang.</p>'}<b>Teruggevonden buit</b><div class="buit">${LOOT.map((b,i)=>`<span class="${S.b[i]?'':'nul'}">${BUIT[i]}${b.n}<br>${S.b[i]}</span>`).join('')}</div><table><tr><th>Niveau</th><th>Opgelost</th><th>Sterren</th><th>Punten</th></tr>${LV.map((l,i)=>`<tr><td>${l.n}</td><td>${S.k[i]}</td><td>${S.s[i]}</td><td>${S.pt[i].toLocaleString('nl-NL')}</td></tr>`).join('')}</table>${S.r.length?`<table><tr><th>Laatste zaken</th><th>Punten</th></tr>${S.r.map(x=>`<tr><td>${LV[x.lv].n}, zaak ${x.no}</td><td>${x.p}</td></tr>`).join('')}</table>`:''}<p>${S.won>n?`Je loste er eerder al ${S.won-n} op. Die tellen mee voor je rang, maar hebben geen punten. `:''}Elke zaak begint op 1000 punten. Elke hint kost 100 punten. Vanaf 800 punten krijg je 3 sterren, vanaf 500 punten 2. Dit overzicht staat alleen op dit apparaat.</p>${dichtknop()}<button class="btn go licht" data-b="${S.lv}">Scorebord van iedereen</button>`)}
 function uitleg(){open(`<h2 id="endh">Zo speel je</h2><div class="uit">${$('uitleg').innerHTML}</div><button class="btn go" data-x="1">Aan de slag</button>`);
  $('endbox').querySelectorAll('[data-t]').forEach((e,i)=>e.innerHTML=[face(PEOPLE[0]),`<svg viewBox="0 0 100 100" aria-hidden="true">${OBJ.stoel}</svg>`,BUIT[z.l]][i])}
 function hint(){const w=C.p.findIndex((c,i)=>c!=null&&c!==z.sol[i]);
- if(w>=0){sel=w;tip=null;say2(`${nm(w)} staat verkeerd. Lees de aanwijzing nog eens.`);return draw()}
- if(!tip){tip=waarom(z,C.p);if(!tip)return check();sel=tip.i;mode='';const m=tip.met,and=m.filter(i=>i!==sel).map(klein);
+ if(w>=0){sel=w;tip=null;kost('w'+w+'-'+C.p[w]);say2(`${nm(w)} staat verkeerd. Lees de aanwijzing nog eens.`);return draw()}
+ if(!tip){tip=waarom(z,C.p);if(!tip)return check();sel=tip.i;mode='';kost('t'+sel);const m=tip.met,and=m.filter(i=>i!==sel).map(klein);
   say2((and.length?m.includes(sel)?`Zoek ${klein(sel)}. Combineer die aanwijzing met die van ${lijst(and)}.`:`Zoek ${klein(sel)}. De aanwijzing${and.length>1?'en':''} van ${lijst(and)} ${and.length>1?'helpen':'helpt'} je.`:m.length?`Zoek ${klein(sel)}. Met deze aanwijzing blijft er één vakje over.`:`Zoek ${klein(sel)}. Kijk welke rij en kolom nog leeg zijn.`)+(sel===z.N-1?' De dief is de enige in die ruimte.':''));return draw()}
- const f=tip.i;snap();C.h++;C.p[f]=flash=z.sol[f];C.x=C.x.filter(c=>c!==C.p[f]);sel=f;say2(`${nm(f)} kan alleen hier staan.`);save();draw();check()}
+ const f=tip.i;snap();C.h++;kost('n'+f);C.p[f]=flash=z.sol[f];C.x=C.x.filter(c=>c!==C.p[f]);sel=f;say2(`${nm(f)} kan alleen hier staan.`);save();draw();check()}
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id!=='skip'&&zeker){zeker=false;$('skip').textContent='Andere zaak'}
  if(d.c!=null){const c=plek=+d.c,N=z.N,i=C.p.indexOf(c);
@@ -388,13 +416,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
    if(j>=0)return say2(`${nm(j)} staat al in deze ${(C.p[j]/N|0)===(c/N|0)?'rij':'kolom'}.`);if(!C.m){C.m=1;meet('koekjes_start',{})}snap();C.p[sel]=c;C.x=C.x.filter(x=>x!==c);say2('')}
   save();draw();if(!mode)check()}
  else if(d.p!=null){sel=+d.p;tip=null;draw();if(b.closest('#all')&&innerWidth<900)$('levels').scrollIntoView({block:'start'})}
- else if(d.l!=null){const v=b.closest('#end');if(+d.l!==S.lv){S.lv=+d.l;load();if(v)scrollTo(0,0)}}
+ else if(d.l!=null){const v=b.closest('#end');if(+d.l!==S.lv){klaar=false;S.lv=+d.l;load();if(v)scrollTo(0,0)}}
  else if(d.a!=null){+d.a===z.killer?win():accuse(`${PEOPLE[+d.a].n} was niet alleen met ${LOOT[z.l].o}. Probeer het nog eens.`)}
+ else if(d.b!=null)bord(+d.b);else if(d.mijn)boek();else if(d.mee||d.naam||d.weg){b.disabled=true;bordknop(d)}
  else if(d.x){dicht();if(!$('wijs').hidden)say2('Klaar met kijken? Tik op de rode knop en wijs de dief aan.')}
- else if(d.n){load();scrollTo(0,0)}
+ else if(d.n){klaar=false;load();scrollTo(0,0)}
  else if(d.kopie){const u=d.kopie==='1'?'https://leerkwartier.app/koekjes.html':d.kopie,nee=()=>prompt('Kopieer deze link:',u);try{navigator.clipboard.writeText(u).then(()=>{b.textContent='Link gekopieerd'},nee)}catch(x){nee()}}
  else switch(b.id){
-  case'wijs':accuse();break;case'help':uitleg();break;case'boek':boek();break;case'hint':hint();break;
+  case'wijs':accuse();break;case'help':uitleg();break;case'boek':bord(S.lv);break;case'hint':hint();break;
   case'kruis':mode=mode==='x'?'':'x';say2(mode?'Kruisje aan: tik op vakjes waar niemand kan staan.':'');draw();break;
   case'note':mode=mode==='n'?'':'n';say2(mode?`Notitie aan: tik op vakjes waar ${klein(sel)} misschien was.`:'');draw();break;
   case'undo':if(hist.length){[C.p,C.n,C.x]=JSON.parse(hist.pop());tip=null;say2('');save();draw()}break;
